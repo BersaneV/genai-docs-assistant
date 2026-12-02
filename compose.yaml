@@ -1,0 +1,50 @@
+# docker compose up --build   ->  http://localhost:8080  (override the port with WEB_PORT)
+# Defaults: Local provider (offline) and the sample documents seeded at startup. Variables can be set in a git-ignored .env
+# (see .env.example) or in your shell. Never put credentials in this file.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/GenAiDocsAssistant.Api/Dockerfile
+    environment:
+      Ai__Provider: ${AI_PROVIDER:-Local}
+      Seed__Enabled: ${SEED_ENABLED:-true}
+      # Only used when AI_PROVIDER=Bedrock (not exercised against AWS in this repository).
+      Bedrock__Region: ${BEDROCK_REGION:-}
+      Bedrock__EmbeddingModelId: ${BEDROCK_EMBEDDING_MODEL_ID:-amazon.titan-embed-text-v2:0}
+      Bedrock__AnswerModelId: ${BEDROCK_ANSWER_MODEL_ID:-}
+      Bedrock__GuardrailId: ${BEDROCK_GUARDRAIL_ID:-}
+      Bedrock__GuardrailVersion: ${BEDROCK_GUARDRAIL_VERSION:-}
+      # AWS SDK credential chain: passed through by name from your shell or .env; unset variables are not passed.
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+      AWS_SESSION_TOKEN:
+    volumes:
+      - api-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  web:
+    build:
+      context: web
+    depends_on:
+      api:
+        condition: service_healthy
+    # No authentication: publish on the loopback interface only.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  api-data:

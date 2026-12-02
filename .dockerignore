@@ -1,0 +1,19 @@
+# Context for the API image is the repository root; keep it small and free of local state.
+**/bin
+**/obj
+**/node_modules
+web
+tests
+docs
+.git
+.github
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.md
+compose.yaml
+**/Dockerfile
+**/.dockerignore
