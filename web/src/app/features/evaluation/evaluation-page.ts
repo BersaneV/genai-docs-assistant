@@ -1,7 +1,7 @@
-import { PercentPipe } from '@angular/common';
+import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ApiClient } from '../../core/api/api-client';
-import { EvaluationReport } from '../../core/api/api.models';
+import { EvaluationCaseResult, EvaluationReport } from '../../core/api/api.models';
 import { errorMessage } from '../../core/http/api-error';
 import { Alert } from '../../shared/alert/alert';
 import { EmptyState } from '../../shared/empty-state/empty-state';
@@ -15,7 +15,7 @@ interface Sort {
 
 @Component({
   selector: 'app-evaluation-page',
-  imports: [PercentPipe, Alert, EmptyState, Loading],
+  imports: [DecimalPipe, PercentPipe, Alert, EmptyState, Loading],
   templateUrl: './evaluation-page.html',
 })
 export class EvaluationPage {
@@ -31,8 +31,13 @@ export class EvaluationPage {
     { key: 'expectedDocument', label: 'Expected document' },
   ];
 
+  /** A positive case passes when its document is retrieved; a negative one when the system refuses. */
+  protected passed(c: EvaluationCaseResult): boolean {
+    return c.expectRefusal ? c.refused : c.hit;
+  }
+
   protected readonly misses = computed(
-    () => this.report()?.cases.filter((c) => !c.hit).length ?? 0,
+    () => this.report()?.cases.filter((c) => !this.passed(c)).length ?? 0,
   );
 
   protected readonly rows = computed(() => {
@@ -41,7 +46,8 @@ export class EvaluationPage {
     if (!sort) return cases;
     const sign = sort.direction === 'ascending' ? 1 : -1;
     // Ascending on "hit" lists the misses first, which is what a reviewer wants to see.
-    const value = (c: (typeof cases)[number]) => (sort.key === 'hit' ? Number(c.hit) : c[sort.key]);
+    const value = (c: (typeof cases)[number]) =>
+      sort.key === 'hit' ? Number(this.passed(c)) : (c[sort.key] ?? '');
     return [...cases].sort((a, b) => {
       const x = value(a);
       const y = value(b);

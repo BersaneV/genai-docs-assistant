@@ -5,34 +5,43 @@ import { EvaluationReport } from '../../core/api/api.models';
 import { problemDetailsInterceptor } from '../../core/http/problem-details.interceptor';
 import { EvaluationPage } from './evaluation-page';
 
+const positive = (question: string, doc: string, hit: boolean, retrieved: string[]) => ({
+  question,
+  expectedDocument: doc,
+  expectRefusal: false,
+  retrievedDocuments: retrieved,
+  hit,
+  rank: hit ? 1 : null,
+  refused: false,
+  cited: true,
+  answer: 'a',
+});
+
 const REPORT: EvaluationReport = {
-  total: 3,
+  total: 4,
   k: 4,
+  positiveTotal: 3,
+  negativeTotal: 1,
   hitAtK: 2,
   hitRate: 2 / 3,
+  hitAt1: 2,
+  hitRateAt1: 2 / 3,
+  mrr: 0.67,
   citedRate: 1,
+  correctRefusals: 0,
+  refusalRate: 0,
   cases: [
+    positive('Q-b', 'Doc B', true, ['Doc B']),
+    positive('Q-a', 'Doc A', false, ['Doc X', 'Doc Y']),
+    positive('Q-c', 'Doc C', true, ['Doc C']),
     {
-      question: 'Q-b',
-      expectedDocument: 'Doc B',
-      retrievedDocuments: ['Doc B'],
-      hit: true,
-      cited: true,
-      answer: 'a',
-    },
-    {
-      question: 'Q-a',
-      expectedDocument: 'Doc A',
-      retrievedDocuments: ['Doc X', 'Doc Y'],
+      question: 'Q-off',
+      expectedDocument: null,
+      expectRefusal: true,
+      retrievedDocuments: ['Doc Z'],
       hit: false,
-      cited: true,
-      answer: 'a',
-    },
-    {
-      question: 'Q-c',
-      expectedDocument: 'Doc C',
-      retrievedDocuments: ['Doc C'],
-      hit: true,
+      rank: null,
+      refused: false,
       cited: true,
       answer: 'a',
     },
@@ -82,12 +91,28 @@ describe('EvaluationPage', () => {
     const metrics = el().querySelector('.metrics')?.textContent ?? '';
     expect(metrics).toContain('66.7%');
     expect(metrics).toContain('100%');
-    expect(metrics).toContain('2 of 3 cases');
-    expect(el().textContent).toContain('1 of 3 cases missed the expected document.');
+    expect(metrics).toContain('2 of 3 answerable questions');
+    expect(metrics).toContain('0 of 1 off-topic questions');
+    expect(el().textContent).toContain('2 of 4 cases failed');
     const miss = el().querySelector('tr.miss') as HTMLElement;
     expect(miss.textContent).toContain('Q-a');
     expect(miss.textContent).toContain('Miss');
     expect(miss.textContent).toContain('Doc X');
+  });
+
+  it('marks an off-topic question that was answered, and one that was refused', async () => {
+    run();
+    http.expectOne('/api/evaluations/run').flush({
+      ...REPORT,
+      cases: [{ ...REPORT.cases[3], refused: true }, REPORT.cases[3]],
+    });
+    await settle();
+    const rows = [...el().querySelectorAll('tbody tr')];
+    expect(rows[0].textContent).toContain('None (should refuse)');
+    expect(rows[0].textContent).toContain('Refused');
+    expect(rows[0].classList.contains('miss')).toBe(false);
+    expect(rows[1].textContent).toContain('Answered');
+    expect(rows[1].classList.contains('miss')).toBe(true);
   });
 
   it('sorts by column and puts misses first when sorting by result', async () => {
@@ -101,11 +126,11 @@ describe('EvaluationPage', () => {
 
     sortButton('Question').click();
     await settle();
-    expect(questions()).toEqual(['Q-a', 'Q-b', 'Q-c']);
+    expect(questions()).toEqual(['Q-a', 'Q-b', 'Q-c', 'Q-off']);
     expect(sortButton('Question').closest('th')?.getAttribute('aria-sort')).toBe('ascending');
     sortButton('Question').click();
     await settle();
-    expect(questions()).toEqual(['Q-c', 'Q-b', 'Q-a']);
+    expect(questions()).toEqual(['Q-off', 'Q-c', 'Q-b', 'Q-a']);
 
     sortButton('Result').click();
     await settle();

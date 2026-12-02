@@ -23,9 +23,19 @@
     <h2 id="result-title">Results</h2>
     <dl class="metrics">
       <div>
-        <dt>Hit rate</dt>
+        <dt>Hit@{{ r.k }}</dt>
         <dd>{{ r.hitRate | percent: '1.0-1' }}</dd>
-        <dd class="hint">{{ r.hitAtK }} of {{ r.total }} cases</dd>
+        <dd class="hint">{{ r.hitAtK }} of {{ r.positiveTotal }} answerable questions</dd>
+      </div>
+      <div>
+        <dt>Hit@1</dt>
+        <dd>{{ r.hitRateAt1 | percent: '1.0-1' }}</dd>
+        <dd class="hint">{{ r.hitAt1 }} of {{ r.positiveTotal }}, document ranked first</dd>
+      </div>
+      <div>
+        <dt>MRR</dt>
+        <dd>{{ r.mrr | number: '1.2-2' }}</dd>
+        <dd class="hint">mean reciprocal rank</dd>
       </div>
       <div>
         <dt>Cited rate</dt>
@@ -33,14 +43,14 @@
         <dd class="hint">answers with a valid [n]</dd>
       </div>
       <div>
-        <dt>k</dt>
-        <dd>{{ r.k }}</dd>
-        <dd class="hint">passages per question</dd>
+        <dt>Correct refusals</dt>
+        <dd>{{ r.refusalRate | percent: '1.0-1' }}</dd>
+        <dd class="hint">{{ r.correctRefusals }} of {{ r.negativeTotal }} off-topic questions</dd>
       </div>
       <div>
         <dt>Total</dt>
         <dd>{{ r.total }}</dd>
-        <dd class="hint">cases</dd>
+        <dd class="hint">{{ r.positiveTotal }} answerable + {{ r.negativeTotal }} off-topic</dd>
       </div>
     </dl>
 
@@ -51,7 +61,7 @@
         {{
           misses() === 0
             ? 'No misses.'
-            : misses() + ' of ' + r.total + ' cases missed the expected document.'
+            : misses() + ' of ' + r.total + ' cases failed (missed document or answered off-topic).'
         }}
       </p>
       <div class="table-wrap">
@@ -77,9 +87,9 @@
           </thead>
           <tbody>
             @for (c of rows(); track $index) {
-              <tr [class.miss]="!c.hit">
+              <tr [class.miss]="!passed(c)">
                 <th scope="row">{{ c.question }}</th>
-                <td>{{ c.expectedDocument }}</td>
+                <td>{{ c.expectedDocument ?? 'None (should refuse)' }}</td>
                 <td>
                   <ol class="plain">
                     @for (d of c.retrievedDocuments; track $index) {
@@ -88,10 +98,16 @@
                   </ol>
                 </td>
                 <td>
-                  @if (c.hit) {
-                    <span class="status ok"><span aria-hidden="true">&#10003;</span> Hit</span>
+                  @if (passed(c)) {
+                    <span class="status ok"
+                      ><span aria-hidden="true">&#10003;</span>
+                      {{ c.expectRefusal ? 'Refused' : 'Hit' }}</span
+                    >
                   } @else {
-                    <span class="status bad"><span aria-hidden="true">&#10007;</span> Miss</span>
+                    <span class="status bad"
+                      ><span aria-hidden="true">&#10007;</span>
+                      {{ c.expectRefusal ? 'Answered' : 'Miss' }}</span
+                    >
                   }
                 </td>
                 <td>{{ c.cited ? 'Yes' : 'No' }}</td>
