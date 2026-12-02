@@ -1,5 +1,5 @@
 # Build context: the repository root (see compose.yaml). Directory.Build.props, global.json and data/ live there.
-FROM mcr.microsoft.com/dotnet/sdk:8.0.425-bookworm-slim AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0.428-bookworm-slim AS build
 WORKDIR /repo
 
 # Restore first, so the layer is cached until a project file changes.
