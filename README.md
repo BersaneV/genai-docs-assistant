@@ -3,6 +3,10 @@
 [![CI](https://github.com/BersaneV/genai-docs-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/BersaneV/genai-docs-assistant/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**What it shows:** a generative-AI feature engineered end to end in C# / .NET 8 and Angular: layered architecture enforced by a test,
+a swappable provider, an evaluation that reports its own failures, 189 backend and 37 frontend tests, and a Docker stack with a smoke test.
+What it does not show: a run against a real LLM (the Bedrock adapter is untested against AWS).
+
 A question-answering assistant over your own documents, built with retrieval-augmented generation (RAG): documents are split into
 chunks, embedded and stored; a question retrieves the most similar chunks and an answer is produced with `[n]` citations that point
 back to those chunks. Backend in C# / .NET 8 (clean architecture), frontend in Angular.

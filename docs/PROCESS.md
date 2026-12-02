@@ -14,8 +14,8 @@ was observed in this repository.
 3. **Gates before every commit.** `dotnet build -warnaserror`, `dotnet test`, the Angular tests and build, `prettier --check`,
    and an architecture test that reads the project files and compiled assemblies to enforce the dependency rule. The architecture
    test has a recorded negative control (see [EVALUATION.md](EVALUATION.md#architecture-test-negative-control)).
-4. **Independent review.** A separate review, written as a skeptical recruiter and engineer reading the public repository, scored
-   it and listed what a reader would doubt. Its findings drove the changes below.
+4. **Independent review.** A separate agent, given only the repository and no conclusions of mine, read it as a hiring engineer would,
+   re-ran the build, the tests and the evaluation, and listed what a reader would doubt. Its findings drove the changes below.
 5. **Run it for real.** The Docker stack is brought up and `scripts/smoke.sh` calls the live endpoints; the screenshots are captured
    from that running stack, not mocked.
 
@@ -30,6 +30,8 @@ was observed in this repository.
 | Duplicate document titles could be ingested twice | Fixed: rejected with 409 |
 | Portuguese summary only at the end of the README | Fixed: moved to the top |
 | Commit author metadata exposed a local address | Fixed: history rewritten to the public noreply address; the tree was verified identical |
+| Evaluation numbers checked independently: build, 189 + 37 tests and both K runs reproduced exactly | Confirmed |
+| Extractive answers can start mid-sentence or be off-topic while still counting as cited | **Open**: `citedRate` checks the marker only; answer quality is not scored (stated in EVALUATION.md) |
 | Bedrock adapter never run against AWS | **Open**: only unit tests with a fake client. Needs the author's own AWS credentials |
 | CI never ran on GitHub | **Open**: the workflow and the Docker smoke test were run locally only |
 | Local cutoff not validated outside the sample dataset | **Open**: listed in the roadmap |
