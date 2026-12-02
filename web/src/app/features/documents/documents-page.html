@@ -1,0 +1,143 @@
+<h1>Documents</h1>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="list-title">
+    <h2 id="list-title">Indexed documents</h2>
+
+    <p class="notice" role="status">{{ notice() }}</p>
+
+    @if (loading()) {
+      <app-loading label="Loading documents..." />
+    } @else if (loadError(); as message) {
+      <app-alert [message]="message">
+        <button type="button" class="btn" (click)="load(true)">Retry</button>
+      </app-alert>
+    } @else if (documents(); as docs) {
+      @if (deleteError(); as message) {
+        <app-alert [message]="message" />
+      }
+      @if (docs.length === 0) {
+        <app-empty-state title="No documents yet"
+          >Ingest one with the form to start asking questions.</app-empty-state
+        >
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">
+              Indexed documents
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Title</th>
+                <th scope="col" class="num">Chunks</th>
+                <th scope="col">Created</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of docs; track doc.id) {
+                <tr>
+                  <th scope="row">{{ doc.title }}</th>
+                  <td class="num">{{ doc.chunkCount }}</td>
+                  <td>
+                    <time [attr.datetime]="doc.createdAt">{{
+                      doc.createdAt | date: 'medium'
+                    }}</time>
+                  </td>
+                  <td class="actions">
+                    <div>
+                      @if (confirmingId() === doc.id) {
+                        <span id="confirm-{{ doc.id }}">Delete this document?</span>
+                        <button
+                          type="button"
+                          class="btn danger"
+                          [attr.aria-describedby]="'confirm-' + doc.id"
+                          [disabled]="deletingId() === doc.id"
+                          (click)="delete(doc)"
+                        >
+                          {{ deletingId() === doc.id ? 'Deleting...' : 'Confirm delete' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn"
+                          #cancelButton
+                          (click)="confirmingId.set(null)"
+                        >
+                          Cancel
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="btn"
+                          [attr.aria-label]="'Delete ' + doc.title"
+                          (click)="askToDelete(doc)"
+                        >
+                          Delete
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+
+  <section class="card" aria-labelledby="ingest-title">
+    <h2 id="ingest-title">Ingest a document</h2>
+    <form (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="doc-title">Title</label>
+        <input
+          id="doc-title"
+          name="title"
+          type="text"
+          autocomplete="off"
+          [maxlength]="limits.titleMax"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          [attr.aria-invalid]="submitted() && titleError() ? 'true' : null"
+          aria-describedby="doc-title-hint doc-title-error"
+        />
+        <p id="doc-title-hint" class="hint">
+          {{ title().length }} / {{ limits.titleMax }} characters
+        </p>
+        <p id="doc-title-error" class="field-error">
+          @if (submitted() && titleError(); as e) {
+            <span aria-hidden="true">&#9888;</span> {{ e }}
+          }
+        </p>
+      </div>
+      <div class="field">
+        <label for="doc-content">Content</label>
+        <textarea
+          id="doc-content"
+          name="content"
+          rows="10"
+          [maxlength]="limits.contentMax"
+          [ngModel]="content()"
+          (ngModelChange)="content.set($event)"
+          [attr.aria-invalid]="submitted() && contentError() ? 'true' : null"
+          aria-describedby="doc-content-hint doc-content-error"
+        ></textarea>
+        <p id="doc-content-hint" class="hint">
+          {{ content().length }} / {{ limits.contentMax }} characters
+        </p>
+        <p id="doc-content-error" class="field-error">
+          @if (submitted() && contentError(); as e) {
+            <span aria-hidden="true">&#9888;</span> {{ e }}
+          }
+        </p>
+      </div>
+      @if (saveError(); as message) {
+        <app-alert [message]="message" />
+      }
+      <button type="submit" class="btn primary" [disabled]="saving()">
+        {{ saving() ? 'Ingesting...' : 'Ingest document' }}
+      </button>
+    </form>
+  </section>
+</div>
