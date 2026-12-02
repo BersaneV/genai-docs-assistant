@@ -1,14 +1,12 @@
 using System.Threading.RateLimiting;
-using Amazon;
-using Amazon.BedrockRuntime;
 using GenAiDocsAssistant.Api.Configuration;
 using GenAiDocsAssistant.Api.Endpoints;
 using GenAiDocsAssistant.Application.Ports;
 using GenAiDocsAssistant.Application.UseCases;
 using GenAiDocsAssistant.Domain.Chunking;
-using GenAiDocsAssistant.Infrastructure.Bedrock;
 using GenAiDocsAssistant.Infrastructure.Evaluation;
 using GenAiDocsAssistant.Infrastructure.Local;
+using GenAiDocsAssistant.Infrastructure.Ollama;
 using GenAiDocsAssistant.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,7 +28,7 @@ public static class CompositionRoot
         services.AddSingleton<IDocumentRepository>(sp => sp.GetRequiredService<SqliteStore>());
         services.AddSingleton<IChunkStore>(sp => sp.GetRequiredService<SqliteStore>());
 
-        // AI provider, selected by Ai:Provider (Local | Bedrock)
+        // AI provider, selected by Ai:Provider (Local | Ollama)
         var provider = config["Ai:Provider"] ?? "Local";
         switch (provider.ToLowerInvariant())
         {
@@ -38,22 +36,17 @@ public static class CompositionRoot
                 services.AddSingleton<IEmbeddingGenerator, LocalEmbeddingGenerator>();
                 services.AddSingleton<IAnswerGenerator, ExtractiveAnswerGenerator>();
                 break;
-            case "bedrock":
-                var bedrock = Bind<BedrockOptions>(config, "Bedrock");
-                bedrock.Validate();
-                services.AddSingleton(bedrock);
-                // Credentials come from the default AWS SDK chain (environment, profile, SSO, role); none is configured here.
-                services.AddSingleton<IAmazonBedrockRuntime>(_ => new AmazonBedrockRuntimeClient(new AmazonBedrockRuntimeConfig
-                {
-                    RegionEndpoint = RegionEndpoint.GetBySystemName(bedrock.Region),
-                    Timeout = TimeSpan.FromSeconds(bedrock.TimeoutSeconds),
-                    MaxErrorRetry = bedrock.MaxRetries,
-                }));
-                services.AddSingleton<IEmbeddingGenerator, BedrockEmbeddingGenerator>();
-                services.AddSingleton<IAnswerGenerator, BedrockAnswerGenerator>();
+            case "ollama":
+                var ollama = Bind<OllamaOptions>(config, "Ollama");
+                ollama.Validate();
+                services.AddSingleton(ollama);
+                // The per-attempt timeout lives in OllamaClient, so the HttpClient's own 100 s timeout is switched off.
+                services.AddHttpClient<OllamaClient>(c => c.Timeout = Timeout.InfiniteTimeSpan);
+                services.AddSingleton<IEmbeddingGenerator, OllamaEmbeddingGenerator>();
+                services.AddSingleton<IAnswerGenerator, OllamaAnswerGenerator>();
                 break;
             default:
-                throw new InvalidOperationException($"Unsupported Ai:Provider '{provider}'. Use Local or Bedrock.");
+                throw new InvalidOperationException($"Unsupported Ai:Provider '{provider}'. Use Local or Ollama.");
         }
 
         // Evaluation dataset

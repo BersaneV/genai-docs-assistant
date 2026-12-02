@@ -40,16 +40,16 @@ public class MinScoreTests
     [Theory]
     [InlineData("Local", null, 0.12)]
     [InlineData("local", null, 0.12)]
-    [InlineData("Bedrock", null, 0.0)]
+    [InlineData("Ollama", null, 0.55)]
     [InlineData("Unlisted", null, 0.0)]
     [InlineData("Local", 0.3, 0.3)]
-    [InlineData("Bedrock", 0.0, 0.0)]
+    [InlineData("Ollama", 0.0, 0.0)]
     public void The_cutoff_is_the_explicit_value_or_the_default_of_the_provider(string provider, double? explicitValue, double expected)
     {
         var options = new RagOptions
         {
             MinScore = explicitValue,
-            MinScoreByProvider = new() { ["Local"] = 0.12, ["Bedrock"] = 0.0 },
+            MinScoreByProvider = new() { ["Local"] = 0.12, ["Ollama"] = 0.55 },
         };
 
         Assert.Equal(expected, options.ResolveMinScore(provider));

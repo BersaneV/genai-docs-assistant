@@ -140,7 +140,6 @@ public class ProtectionTests
     }
 
     [Theory]
-    [InlineData("Bedrock", "Bedrock:Region is required")]
     [InlineData("Unknown", "Unsupported Ai:Provider")]
     public void Invalid_provider_configuration_fails_at_startup(string provider, string expectedMessage)
     {
@@ -151,14 +150,28 @@ public class ProtectionTests
         Assert.Contains(expectedMessage, error.Message);
     }
 
-    [Fact]
-    public void Bedrock_without_an_answer_model_id_fails_at_startup_instead_of_picking_a_default()
+    [Theory]
+    [InlineData("Ollama:BaseUrl", "not-a-url", "Ollama:BaseUrl")]
+    [InlineData("Ollama:BaseUrl", "ftp://127.0.0.1:11434", "Ollama:BaseUrl")]
+    [InlineData("Ollama:AnswerModel", "", "AnswerModel")]
+    [InlineData("Ollama:TimeoutSeconds", "0", "TimeoutSeconds")]
+    public void Invalid_ollama_options_fail_at_startup_instead_of_at_the_first_request(string key, string value, string expectedMessage)
     {
-        using var api = new TestApi(new() { ["Ai:Provider"] = "Bedrock", ["Bedrock:Region"] = "us-east-1" });
+        using var api = new TestApi(new() { ["Ai:Provider"] = "Ollama", [key] = value });
 
         var error = Assert.Throws<InvalidOperationException>(() => api.CreateClient());
 
-        Assert.Contains("AnswerModelId", error.Message);
+        Assert.Contains(expectedMessage, error.Message);
+    }
+
+    [Fact]
+    public void The_ollama_provider_wires_the_ollama_adapters_behind_the_same_ports()
+    {
+        using var api = new TestApi(new() { ["Ai:Provider"] = "ollama" });
+        api.CreateClient();
+
+        Assert.Equal("ollama", api.Services.GetRequiredService<IAnswerGenerator>().ProviderName);
+        Assert.Equal("ollama:nomic-embed-text", api.Services.GetRequiredService<IEmbeddingGenerator>().ModelId);
     }
 
     private sealed class FailingAnswerGenerator(bool throttling) : IAnswerGenerator

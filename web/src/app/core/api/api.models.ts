@@ -12,7 +12,7 @@ export const LIMITS = {
 
 export interface Health {
   status: string;
-  provider: 'local' | 'bedrock';
+  provider: 'local' | 'ollama';
 }
 
 export interface CreateDocumentRequest {

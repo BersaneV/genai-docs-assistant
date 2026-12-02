@@ -28,7 +28,7 @@ public class ArchitectureTests
         // layer, allowed project references, allowed package references
         { "Domain", [], [] },
         { "Application", ["Domain"], ["Microsoft.Extensions.Logging.Abstractions"] },
-        { "Infrastructure", ["Application", "Domain"], ["AWSSDK.BedrockRuntime", "Microsoft.Data.Sqlite"] },
+        { "Infrastructure", ["Application", "Domain"], ["Microsoft.Data.Sqlite"] },
         { "Api", ["Application", "Domain", "Infrastructure"], ["Swashbuckle.AspNetCore"] },
     };
 
@@ -76,6 +76,21 @@ public class ArchitectureTests
     }
 
     [Fact]
+    public void Domain_and_application_sources_know_nothing_about_http_or_the_ollama_provider()
+    {
+        foreach (var layer in new[] { "Domain", "Application" })
+        {
+            var offenders = Directory.EnumerateFiles(Path.Combine(Root, "src", $"{Prefix}{layer}"), "*.cs", SearchOption.AllDirectories)
+                .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+                .Where(f => File.ReadAllText(f).Contains("System.Net.Http", StringComparison.Ordinal)
+                         || File.ReadAllText(f).Contains("HttpClient", StringComparison.Ordinal)
+                         || File.ReadAllText(f).Contains("Ollama", StringComparison.OrdinalIgnoreCase)
+                         || File.ReadAllText(f).Contains($"{Prefix}Infrastructure", StringComparison.Ordinal));
+            Assert.Empty(offenders);
+        }
+    }
+
+    [Fact]
     public void Compiled_infrastructure_assembly_never_references_the_api()
     {
         var references = ReferencedNames(typeof(SqliteStore).Assembly);
@@ -112,7 +127,7 @@ public class ArchitectureTests
 
     private static void AssertNoExternalLibraries(string[] references)
     {
-        string[] forbidden = ["Microsoft.Data.Sqlite", "SQLitePCLRaw", "AWSSDK", "Microsoft.AspNetCore", "System.Data"];
+        string[] forbidden = ["Microsoft.Data.Sqlite", "SQLitePCLRaw", "System.Net.Http", "Microsoft.Extensions.Http", "Microsoft.AspNetCore", "System.Data"];
         Assert.DoesNotContain(references, r => forbidden.Any(f => r.StartsWith(f, StringComparison.Ordinal)));
     }
 

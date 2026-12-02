@@ -4,7 +4,7 @@
   <h2 id="run-title">Retrieval evaluation</h2>
   <p>
     Runs the evaluation dataset against the documents currently indexed: one question per case. With
-    a real AI provider this can take a while and uses tokens.
+    a language model provider such as Ollama this can take a few minutes.
   </p>
   <button type="button" class="btn primary" [disabled]="loading()" (click)="run()">
     {{ loading() ? 'Running...' : report() ? 'Run again' : 'Run evaluation' }}

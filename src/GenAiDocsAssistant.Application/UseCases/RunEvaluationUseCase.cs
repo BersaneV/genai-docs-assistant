@@ -52,7 +52,7 @@ public sealed partial class RunEvaluationUseCase(IEvaluationDatasetSource datase
 
     private static double Rate(int count, int total) => total == 0 ? 0 : (double)count / total;
 
-    // No context retrieved, or a generator that followed the "reply exactly" rule of its prompt (see BedrockPrompt).
+    // No context retrieved, or a generator that followed the "reply exactly" rule of its prompt (the answer prompt of the provider).
     private static bool IsRefusal(AskResult result) =>
         result.Citations.Count == 0 || result.Answer.Trim() == AskQuestionUseCase.NoContextAnswer;
 

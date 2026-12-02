@@ -4,7 +4,7 @@ namespace GenAiDocsAssistant.Application.Ports;
 
 public interface IAnswerGenerator
 {
-    /// <summary>Provider name returned to API clients ("local" or "bedrock").</summary>
+    /// <summary>Provider name returned to API clients (for example "local").</summary>
     string ProviderName { get; }
 
     /// <summary>

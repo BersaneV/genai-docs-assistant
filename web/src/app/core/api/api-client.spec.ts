@@ -64,7 +64,9 @@ describe('ApiClient', () => {
   });
 
   it('reads health', () => {
-    api.health().subscribe();
-    http.expectOne('http://api.test/health').flush({ status: 'ok', provider: 'local' });
+    let provider: string | undefined;
+    api.health().subscribe((h) => (provider = h.provider));
+    http.expectOne('http://api.test/health').flush({ status: 'ok', provider: 'ollama' });
+    expect(provider).toBe('ollama');
   });
 });
