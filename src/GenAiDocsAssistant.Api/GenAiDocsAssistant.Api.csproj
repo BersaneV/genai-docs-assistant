@@ -5,7 +5,7 @@
     <ProjectReference Include="..\GenAiDocsAssistant.Infrastructure\GenAiDocsAssistant.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>
     <!-- Sample documents and evaluation dataset ship next to the binaries so relative paths work from any directory. -->
