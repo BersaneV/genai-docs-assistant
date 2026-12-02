@@ -50,11 +50,12 @@ public sealed partial class TextChunker
                 var flushed = current.ToString();
                 chunks.Add(flushed);
                 current.Clear();
-                // The overlap is shortened so that "tail + space + unit" never exceeds the chunk size.
-                var tail = OverlapTail(flushed, Math.Min(_options.OverlapChars, max - unit.Length - 1));
+                // The overlap is shortened so that "tail + separator + unit" never exceeds the chunk size.
+                var gap = startsParagraph ? "\n\n" : " ";
+                var tail = OverlapTail(flushed, Math.Min(_options.OverlapChars, max - unit.Length - gap.Length));
                 if (tail.Length > 0)
                 {
-                    current.Append(tail).Append(' ');
+                    current.Append(tail).Append(gap);
                 }
             }
 
