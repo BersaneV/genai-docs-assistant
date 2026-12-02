@@ -1,0 +1,105 @@
+<h1>Evaluation</h1>
+
+<section class="card" aria-labelledby="run-title">
+  <h2 id="run-title">Retrieval evaluation</h2>
+  <p>
+    Runs the evaluation dataset against the documents currently indexed: one question per case. With
+    a real AI provider this can take a while and uses tokens.
+  </p>
+  <button type="button" class="btn primary" [disabled]="loading()" (click)="run()">
+    {{ loading() ? 'Running...' : report() ? 'Run again' : 'Run evaluation' }}
+  </button>
+
+  @if (loading()) {
+    <app-loading label="Running the evaluation..." />
+  }
+  @if (error(); as message) {
+    <app-alert [message]="message" />
+  }
+</section>
+
+@if (report(); as r) {
+  <section class="card" aria-labelledby="result-title">
+    <h2 id="result-title">Results</h2>
+    <dl class="metrics">
+      <div>
+        <dt>Hit rate</dt>
+        <dd>{{ r.hitRate | percent: '1.0-1' }}</dd>
+        <dd class="hint">{{ r.hitAtK }} of {{ r.total }} cases</dd>
+      </div>
+      <div>
+        <dt>Cited rate</dt>
+        <dd>{{ r.citedRate | percent: '1.0-1' }}</dd>
+        <dd class="hint">answers with a valid [n]</dd>
+      </div>
+      <div>
+        <dt>k</dt>
+        <dd>{{ r.k }}</dd>
+        <dd class="hint">passages per question</dd>
+      </div>
+      <div>
+        <dt>Total</dt>
+        <dd>{{ r.total }}</dd>
+        <dd class="hint">cases</dd>
+      </div>
+    </dl>
+
+    @if (r.total === 0) {
+      <app-empty-state title="No cases">The evaluation dataset returned no cases.</app-empty-state>
+    } @else {
+      <p role="status">
+        {{
+          misses() === 0
+            ? 'No misses.'
+            : misses() + ' of ' + r.total + ' cases missed the expected document.'
+        }}
+      </p>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">
+            Results by case
+          </caption>
+          <thead>
+            <tr>
+              @for (col of columns; track col.key) {
+                <th scope="col" [attr.aria-sort]="ariaSort(col.key)">
+                  <button type="button" class="sort" (click)="toggleSort(col.key)">
+                    {{ col.label }}
+                  </button>
+                </th>
+              }
+              <th scope="col">Retrieved documents</th>
+              <th scope="col" [attr.aria-sort]="ariaSort('hit')">
+                <button type="button" class="sort" (click)="toggleSort('hit')">Result</button>
+              </th>
+              <th scope="col">Cited</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of rows(); track $index) {
+              <tr [class.miss]="!c.hit">
+                <th scope="row">{{ c.question }}</th>
+                <td>{{ c.expectedDocument }}</td>
+                <td>
+                  <ol class="plain">
+                    @for (d of c.retrievedDocuments; track $index) {
+                      <li>{{ d }}</li>
+                    }
+                  </ol>
+                </td>
+                <td>
+                  @if (c.hit) {
+                    <span class="status ok"><span aria-hidden="true">&#10003;</span> Hit</span>
+                  } @else {
+                    <span class="status bad"><span aria-hidden="true">&#10007;</span> Miss</span>
+                  }
+                </td>
+                <td>{{ c.cited ? 'Yes' : 'No' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
