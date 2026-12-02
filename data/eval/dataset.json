@@ -1,0 +1,18 @@
+[
+  { "question": "How small should a pull request be so reviewers can examine it carefully?", "expectedDocument": "Code Review Best Practices" },
+  { "question": "What does the nit prefix mean in a review comment?", "expectedDocument": "Code Review Best Practices" },
+  { "question": "What is the difference between continuous delivery and continuous deployment?", "expectedDocument": "Continuous Integration and Delivery" },
+  { "question": "How does a canary release work?", "expectedDocument": "Continuous Integration and Delivery" },
+  { "question": "What is an error budget and what happens when it is exhausted?", "expectedDocument": "Site Reliability Basics" },
+  { "question": "How many minutes of downtime does a 99.9 percent SLO allow in 30 days?", "expectedDocument": "Site Reliability Basics" },
+  { "question": "Which pricing model suits fault-tolerant batch jobs?", "expectedDocument": "Cloud Cost Optimization" },
+  { "question": "Why should every cloud resource be tagged?", "expectedDocument": "Cloud Cost Optimization" },
+  { "question": "Why does the column order matter in a composite index?", "expectedDocument": "Database Indexing Fundamentals" },
+  { "question": "Why can lower-casing a column in a filter prevent index usage?", "expectedDocument": "Database Indexing Fundamentals" },
+  { "question": "How do I prevent SQL injection when building queries?", "expectedDocument": "Secure Coding Checklist" },
+  { "question": "How should passwords be stored?", "expectedDocument": "Secure Coding Checklist" },
+  { "question": "What is the role of the incident commander?", "expectedDocument": "Incident Response Playbook" },
+  { "question": "Why should a postmortem avoid blaming individuals?", "expectedDocument": "Incident Response Playbook" },
+  { "question": "Why are structured logs better than free text logs?", "expectedDocument": "Observability: Logs, Metrics and Traces" },
+  { "question": "What is high cardinality in metrics labels and why is it a problem?", "expectedDocument": "Observability: Logs, Metrics and Traces" }
+]
