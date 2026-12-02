@@ -4,6 +4,7 @@ using Amazon.BedrockRuntime.Model;
 using GenAiDocsAssistant.Application;
 using GenAiDocsAssistant.Application.Ports;
 using GenAiDocsAssistant.Domain;
+using GenAiDocsAssistant.Domain.Errors;
 
 namespace GenAiDocsAssistant.Infrastructure.Bedrock;
 
@@ -41,9 +42,11 @@ public sealed class BedrockEmbeddingGenerator(IAmazonBedrockRuntime client, Bedr
         {
             using var json = await JsonDocument.ParseAsync(response.Body, cancellationToken: cancellationToken);
             var values = json.RootElement.GetProperty("embedding").EnumerateArray().Select(e => e.GetSingle()).ToArray();
-            return new EmbeddingVector(ModelId, values);
+            return values.Length == options.EmbeddingDimensions
+                ? new EmbeddingVector(ModelId, values)
+                : throw new AiProviderException($"Bedrock returned {values.Length} dimensions, expected {options.EmbeddingDimensions}.");
         }
-        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or DomainException)
         {
             throw new AiProviderException("Bedrock embedding response had an unexpected format.", inner: ex);
         }
