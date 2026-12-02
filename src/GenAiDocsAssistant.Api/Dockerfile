@@ -15,7 +15,7 @@ COPY data/ data/
 RUN dotnet publish src/GenAiDocsAssistant.Api/GenAiDocsAssistant.Api.csproj \
     -c Release --no-restore -o /out
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0.34-bookworm-slim AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0.23-bookworm-slim AS runtime
 WORKDIR /app
 COPY --from=build /out .
 
