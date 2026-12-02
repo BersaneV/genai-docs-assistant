@@ -11,6 +11,21 @@ It runs **fully offline** with a deterministic local provider, so anyone can clo
 or a key. An **Amazon Bedrock** adapter (Titan embeddings, Converse API, optional Guardrail) sits behind the same ports.
 **The Bedrock adapter has not been exercised against AWS in this repository**; see [Using Amazon Bedrock](#using-amazon-bedrock).
 
+**Resumo em português**
+
+O genai-docs-assistant é um assistente de perguntas e respostas sobre documentos próprios, usando RAG: os documentos são divididos
+em trechos, vetorizados e guardados em SQLite, e cada pergunta recupera os trechos mais próximos e devolve uma resposta com citações
+`[n]` que apontam para a origem.
+O backend é em C# / .NET 8 com arquitetura em camadas (Domínio, Aplicação, Infraestrutura, API) e o frontend em Angular.
+Roda totalmente offline com um provedor local determinístico; existe também um adaptador para o Amazon Bedrock, que não foi
+exercitado contra a AWS neste repositório (só testes unitários com cliente falso).
+Para subir tudo: `docker compose up --build` e abrir http://localhost:8080.
+A avaliação offline (provedor local, 8 documentos, 36 perguntas: 24 com resposta e 12 fora do assunto) deu hit@4 de 83,3%, hit@1 de 75%,
+MRR de 0,79 e 83,3% de recusas corretas; os erros são mostrados, e o embedder é lexical, então paráfrases são o ponto fraco.
+O desenvolvimento foi assistido por agentes de IA sob especificação, critérios de aceite e gates de verificação definidos por mim
+(testes por camada, teste de arquitetura com controle negativo, build sem warnings, avaliação e jornada de ponta a ponta).
+Limitações conhecidas: não há autenticação (não exponha publicamente), a busca é em memória e o CI ainda não rodou no GitHub (o stack Docker foi validado localmente com `scripts/smoke.sh`).
+
 > The CI badge only works after this repository is pushed to GitHub; the workflow has not been run there yet.
 
 ## Why it exists
@@ -18,7 +33,7 @@ or a key. An **Amazon Bedrock** adapter (Titan embeddings, Converse API, optiona
 I built it as a portfolio project to show, end to end and in a small codebase, how a generative-AI feature can be engineered rather
 than demoed: explicit layers and ports, a provider that can be swapped without touching the use cases, input validation, rate
 limiting, structured logs without document text, prompt-injection mitigation in the Bedrock prompt, an evaluation endpoint with honest
-numbers, and tests at every layer.
+numbers, and tests at every layer. The method and what the reviews found, including what is still open, are in [docs/PROCESS.md](docs/PROCESS.md).
 
 ## Screenshots
 
@@ -103,8 +118,8 @@ Configuration keys are listed in [docs/API.md](docs/API.md#configuration-referen
 
 ```bash
 dotnet build -warnaserror                 # 0 warnings, 0 errors is the bar
-dotnet test                               # backend: 167 tests
-cd web && npx ng test --watch=false       # frontend: 36 tests
+dotnet test                               # backend: 189 tests
+cd web && npx ng test --watch=false       # frontend: 37 tests
 cd web && npx ng build                    # production build
 ```
 
@@ -114,22 +129,21 @@ files and the compiled assemblies to enforce the dependency rule.
 
 ## Evaluation results
 
-Real numbers from `POST /api/evaluations/run`, measured on 2026-12-01 with the **Local** provider (offline), 8 sample documents,
-27 chunks, 16 questions. Nothing here was measured against Bedrock.
+Real numbers from `POST /api/evaluations/run`, measured on 2026-12-02 with the **Local** provider (offline), 8 sample documents and
+36 questions (24 answerable, of which 8 are paraphrases, and 12 off-topic that must be refused). Nothing here was measured against Bedrock.
 
-| Run | K | total | hitAtK | hitRate | citedRate |
+| K | hit@K | hit@1 | MRR | cited rate | correct refusals |
 |---|---|---|---|---|---|
-| default | 4 | 16 | 16 | 1.0000 | 1.0000 |
-| `Rag__DefaultTopK=1` | 1 | 16 | 15 | 0.9375 | 1.0000 |
+| 4 (default) | 20 of 24 (83.3%) | 18 of 24 (75.0%) | 0.79 | 87.5% | 10 of 12 (83.3%) |
+| 1 | 18 of 24 (75.0%) | 18 of 24 (75.0%) | 0.75 | 87.5% | 10 of 12 (83.3%) |
 
-Read them with care (full discussion in [docs/EVALUATION.md](docs/EVALUATION.md)):
+Six of the 36 cases fail at K=4 and the Evaluation screen and [docs/EVALUATION.md](docs/EVALUATION.md) show each one with its cause:
+paraphrases the lexical embedder cannot match, and two off-topic questions that share words with a document. Read the numbers with care:
 
-- The corpus is tiny, so a hit at K=4 is likely even for a mediocre retriever. The K=1 row is more telling.
-- The questions were written by the same person who wrote the documents and reuse their vocabulary, and the Local embedder is
-  purely lexical (hashed tokens, light stemming). It cannot match paraphrases.
-- `citedRate` only says the answer contains a valid `[n]` marker. It does not say the answer is correct, and the extractive Local
-  generator always emits one. Answer correctness is not scored.
-- There are no negative cases (questions without an answer in the corpus) in the dataset.
+- The dataset is small and was written by the same person who wrote the documents. The 8 paraphrases and 12 off-topic questions were
+  added after the first, easier 16-question version scored 16 of 16.
+- The Local similarity cutoff (`0.12`) was chosen by looking at this dataset's scores, so it is tuned on the data it is reported on.
+- `citedRate` only says the answer contains a valid `[n]` marker; answer correctness is not scored.
 
 ## Using Amazon Bedrock
 
@@ -166,7 +180,7 @@ found, and keep the Local results as they are. Running the evaluation calls the 
 Development was assisted by AI agents working to a specification I wrote. I defined the scope, the layer rules and the acceptance
 criteria for each slice, and the work was only accepted when the verification gates passed:
 
-- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 167 backend and 36 frontend tests;
+- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 189 backend and 37 frontend tests;
 - an architecture test that enforces the dependency rule, checked with a negative control (a forbidden package added to the Domain
   project made it fail, and reverting made it pass; recorded in [docs/EVALUATION.md](docs/EVALUATION.md));
 - `dotnet build -warnaserror` with no warnings;
@@ -186,13 +200,13 @@ reviewed against that specification and corrected where it fell short.
 - Rate limiting is per client IP; behind the bundled nginx all clients share the proxy's address, so it acts as one global bucket
   unless forwarded headers are configured.
 - The Local provider is lexical and English-only. The Bedrock adapter is untested against AWS.
-- No pagination, no document update endpoint. The CI workflow and the Docker setup were validated locally, not on GitHub.
+- No pagination, no document update endpoint. The CI workflow has not run on GitHub yet; the Docker stack passes `scripts/smoke.sh` locally.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#known-limits).
 
 ## Roadmap
 
-- Run and record the evaluation with the Bedrock provider, and add negative cases to the dataset.
+- Run and record the evaluation with the Bedrock provider (needs your own AWS credentials) and validate the cutoff on questions outside this dataset.
 - Authentication in front of the API, and forwarded-headers support for per-client rate limiting.
 - A vector index instead of in-memory search, and batched embedding calls.
 - An LLM-judge or human-reviewed score for answer faithfulness.
@@ -216,18 +230,3 @@ compose.yaml  api + web, SQLite volume
 
 Victor Bersane Jasaitis, Full Stack Developer, AWS Certified Generative AI Developer – Professional.
 [GitHub](https://github.com/BersaneV) · [LinkedIn](https://www.linkedin.com/in/victor-bersane)
-
-## Resumo em português
-
-O genai-docs-assistant é um assistente de perguntas e respostas sobre documentos próprios, usando RAG: os documentos são divididos
-em trechos, vetorizados e guardados em SQLite, e cada pergunta recupera os trechos mais próximos e devolve uma resposta com citações
-`[n]` que apontam para a origem.
-O backend é em C# / .NET 8 com arquitetura em camadas (Domínio, Aplicação, Infraestrutura, API) e o frontend em Angular.
-Roda totalmente offline com um provedor local determinístico; existe também um adaptador para o Amazon Bedrock, que não foi
-exercitado contra a AWS neste repositório (só testes unitários com cliente falso).
-Para subir tudo: `docker compose up --build` e abrir http://localhost:8080.
-A avaliação offline (provedor local, 8 documentos, 16 perguntas) deu hitRate 1,0 com K=4 e 0,9375 com K=1; são números otimistas,
-porque o corpus é pequeno e o embedder é lexical.
-O desenvolvimento foi assistido por agentes de IA sob especificação, critérios de aceite e gates de verificação definidos por mim
-(testes por camada, teste de arquitetura com controle negativo, build sem warnings, avaliação e jornada de ponta a ponta).
-Limitações conhecidas: não há autenticação (não exponha publicamente), a busca é em memória e o CI ainda não rodou no GitHub.

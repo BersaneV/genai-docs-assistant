@@ -1,0 +1,41 @@
+# How this was built
+
+The project was developed with AI agents working under a specification, acceptance criteria and verification gates that I defined
+and checked myself. This page records the process and what the reviews found, including what is still open. It states only what
+was observed in this repository.
+
+## Method
+
+1. **Specification first.** Scope, layers, ports, API contract and limits were written before the code (see
+   [ARCHITECTURE.md](ARCHITECTURE.md) and [API.md](API.md)). Each slice (domain and use cases, infrastructure, API, frontend,
+   Docker and CI, documentation) had its own acceptance criteria.
+2. **One slice at a time.** A slice was handed over with its goal, allowed scope and completion criteria. I checked the delivery
+   against those criteria before opening the next slice.
+3. **Gates before every commit.** `dotnet build -warnaserror`, `dotnet test`, the Angular tests and build, `prettier --check`,
+   and an architecture test that reads the project files and compiled assemblies to enforce the dependency rule. The architecture
+   test has a recorded negative control (see [EVALUATION.md](EVALUATION.md#architecture-test-negative-control)).
+4. **Independent review.** A separate review, written as a skeptical recruiter and engineer reading the public repository, scored
+   it and listed what a reader would doubt. Its findings drove the changes below.
+5. **Run it for real.** The Docker stack is brought up and `scripts/smoke.sh` calls the live endpoints; the screenshots are captured
+   from that running stack, not mocked.
+
+## Review findings and status
+
+| Finding | Status |
+|---|---|
+| Evaluation too easy: 16 of 16 on questions written in the documents' own words, no off-topic cases | Fixed: 8 paraphrases and 12 off-topic questions added; hit@1, MRR and refusal rate reported; failures shown and explained |
+| Relevance cutoff at 0: off-topic questions got an answer with citations | Fixed: per-provider cutoff (`MinScoreByProvider`), Local `0.12`. Tuned on the sample dataset, which is stated in the docs |
+| Screenshots said 8 documents but showed 9 | Fixed: recaptured from the Docker stack with exactly 8 |
+| Web image rewrote `environment.ts` at build time | Fixed: the default production build uses relative URLs and works behind nginx unchanged |
+| Duplicate document titles could be ingested twice | Fixed: rejected with 409 |
+| Portuguese summary only at the end of the README | Fixed: moved to the top |
+| Commit author metadata exposed a local address | Fixed: history rewritten to the public noreply address; the tree was verified identical |
+| Bedrock adapter never run against AWS | **Open**: only unit tests with a fake client. Needs the author's own AWS credentials |
+| CI never ran on GitHub | **Open**: the workflow and the Docker smoke test were run locally only |
+| Local cutoff not validated outside the sample dataset | **Open**: listed in the roadmap |
+
+## What this process does not prove
+
+- It does not prove the answers are correct: answer faithfulness is not scored.
+- It does not prove behaviour with a real embedding model or with Bedrock.
+- Passing tests show that the checks I wrote pass, not that no other defect exists.

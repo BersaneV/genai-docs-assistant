@@ -42,7 +42,9 @@ Request:
 { "id": "1840d603-abd0-45c6-af3e-1b336140c399", "title": "Site Reliability Basics", "chunkCount": 4 }
 ```
 
-Errors: 400 (validation, or content without indexable text), 413, 429, 503 (Bedrock only: embedding call failed).
+A document whose title already exists (compared ignoring case and surrounding spaces) is rejected with 409.
+
+Errors: 400 (validation, or content without indexable text), 409 (duplicate title), 413, 429, 503 (Bedrock only: embedding call failed).
 
 ### GET /api/documents
 
@@ -96,7 +98,7 @@ Request:
   Not every citation has to be referenced by a marker.
 - `score` is the cosine similarity of the chunk with the question (higher is better).
 - `snippet` is the beginning of the chunk, at most 240 characters followed by `...` when truncated.
-- When no chunk has a similarity above `Rag:MinScore` (default 0), no model is called and the response is
+- When no chunk reaches the cutoff `Rag:MinScoreByProvider:<provider>` (Local `0.12`, Bedrock `0.0`), no model is called and the response is
   `"answer": "I could not find relevant information about this question in the indexed documents."` with `"citations": []`.
 
 Errors: 400 (validation), 413, 429 (rate limit or Bedrock throttling), 503 (provider unavailable).
@@ -104,23 +106,25 @@ Errors: 400 (validation), 413, 429 (rate limit or Bedrock throttling), 503 (prov
 ### POST /api/evaluations/run
 
 No body. Runs `data/eval/dataset.json` against the documents currently indexed (use `Seed:Enabled=true` to load the sample
-documents first), with K = `Rag:DefaultTopK`.
+documents first), with K = `Rag:DefaultTopK`. A dataset case is `{"question", "expectedDocument"}` (positive) or
+`{"question", "expectRefusal": true}` (negative: the system must answer "no relevant information").
 
-`200 OK`:
+`200 OK` (values from a real run, abbreviated):
 
 ```json
 {
-  "total": 16,
-  "k": 4,
-  "hitAtK": 16,
-  "hitRate": 1.0,
-  "citedRate": 1.0,
+  "total": 36, "k": 4, "positiveTotal": 24, "negativeTotal": 12,
+  "hitAtK": 20, "hitRate": 0.8333, "hitAt1": 18, "hitRateAt1": 0.75, "mrr": 0.7917,
+  "citedRate": 0.875, "correctRefusals": 10, "refusalRate": 0.8333,
   "cases": [
     {
       "question": "How small should a pull request be so reviewers can examine it carefully?",
       "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
       "retrievedDocuments": ["Code Review Best Practices", "Observability: Logs, Metrics and Traces"],
       "hit": true,
+      "rank": 1,
+      "refused": false,
       "cited": true,
       "answer": "Small pull requests are reviewed faster and more carefully. [1] ..."
     }
@@ -130,15 +134,18 @@ documents first), with K = `Rag:DefaultTopK`.
 
 | Field | Meaning |
 |---|---|
-| `total` | number of cases |
+| `total` / `positiveTotal` / `negativeTotal` | number of cases, and how many are answerable / off-topic |
 | `k` | K used for retrieval |
-| `hitAtK` | **count** of cases whose expected document is among `retrievedDocuments` |
-| `hitRate` | `hitAtK / total` (0 when `total` is 0) |
-| `citedRate` | share of answers with a valid `[n]` marker (1 <= n <= number of citations) |
+| `hitAtK` / `hitRate` | **count** of positive cases whose expected document is among `retrievedDocuments`, and `hitAtK / positiveTotal` (0 when `positiveTotal` is 0) |
+| `hitAt1` / `hitRateAt1` | positive cases whose expected document is ranked first, and the rate |
+| `mrr` | mean reciprocal rank over the positive cases |
+| `citedRate` | share of positive-case answers with a valid `[n]` marker (1 <= n <= number of citations) |
+| `correctRefusals` / `refusalRate` | negative cases answered with "no relevant information", and the rate over `negativeTotal` |
 | `cases[].retrievedDocuments` | distinct titles of the retrieved chunks, in ranking order |
-| `cases[].cited` | whether that case's answer has a valid marker |
+| `cases[].rank` | 1-based position of the expected document; `null` on a miss or a negative case |
+| `cases[].refused` / `cases[].cited` | the answer was "no relevant information" / it has a valid marker |
 
-`k` and `cases[].cited` are additions to the minimal contract. The endpoint runs one ask per case, so with Bedrock it is slow and costs
+The metrics beyond `hitAtK`, `hitRate` and `citedRate` were added after the first version, together with negative cases. The endpoint runs one ask per case, so with Bedrock it is slow and costs
 tokens; it shares the strict `ai` rate limit. Errors: 429, 503, 500 if the dataset file is missing or invalid.
 
 ## Errors
@@ -161,6 +168,7 @@ Other errors have `status`, `title` and, for domain and provider errors, a const
 | Status | When | `title` |
 |---|---|---|
 | 400 | validation; missing body; malformed JSON; domain rule violated | `One or more validation errors occurred.` / `Bad Request` (malformed JSON or missing body, framework text) / `Invalid request` |
+| 409 | a document with the same title already exists | `Document title already exists` |
 | 404 | unknown document id or unknown route | `Document not found` / `Not Found` |
 | 413 | body larger than `Limits:MaxRequestBodyBytes` (default 1 048 576) | `Request body too large` |
 | 415 | body not sent as `application/json` | `Unsupported Media Type` |
@@ -182,7 +190,8 @@ Keys are read from `appsettings.json`, then environment variables (`__` replaces
 | `Seed:Enabled` / `Seed:Path` | `false` / `data/sample-docs` | relative paths resolve against the application directory |
 | `Evaluation:DatasetPath` | `data/eval/dataset.json` | same resolution rule |
 | `Rag:ChunkSize` / `Rag:ChunkOverlap` | `800` / `120` | characters; overlap must be smaller than size |
-| `Rag:DefaultTopK` / `Rag:MinScore` | `4` / `0.0` | |
+| `Rag:DefaultTopK` | `4` | |
+| `Rag:MinScoreByProvider:Local` / `:Bedrock` | `0.12` / `0.0` | similarity cutoff per provider; the Local value was tuned on the sample dataset (see EVALUATION.md) |
 | `Limits:MaxRequestBodyBytes` | `1048576` | |
 | `RateLimit:PermitLimit` / `AiPermitLimit` / `WindowSeconds` | `60` / `20` / `60` | |
 | `Cors:AllowedOrigins` | `[]` | e.g. `Cors__AllowedOrigins__0=http://localhost:4200` |
