@@ -9,16 +9,11 @@ services:
     environment:
       Ai__Provider: ${AI_PROVIDER:-Local}
       Seed__Enabled: ${SEED_ENABLED:-true}
-      # Only used when AI_PROVIDER=Bedrock (not exercised against AWS in this repository).
-      Bedrock__Region: ${BEDROCK_REGION:-}
-      Bedrock__EmbeddingModelId: ${BEDROCK_EMBEDDING_MODEL_ID:-amazon.titan-embed-text-v2:0}
-      Bedrock__AnswerModelId: ${BEDROCK_ANSWER_MODEL_ID:-}
-      Bedrock__GuardrailId: ${BEDROCK_GUARDRAIL_ID:-}
-      Bedrock__GuardrailVersion: ${BEDROCK_GUARDRAIL_VERSION:-}
-      # AWS SDK credential chain: passed through by name from your shell or .env; unset variables are not passed.
-      AWS_ACCESS_KEY_ID:
-      AWS_SECRET_ACCESS_KEY:
-      AWS_SESSION_TOKEN:
+      # Only used when AI_PROVIDER=Ollama: start the optional "ollama" service with
+      #   docker compose --profile ollama up --build   (and pull the models once, see README)
+      Ollama__BaseUrl: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      Ollama__EmbeddingModel: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      Ollama__AnswerModel: ${OLLAMA_ANSWER_MODEL:-qwen2.5:1.5b}
     volumes:
       - api-data:/data
     read_only: true
@@ -46,5 +41,21 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
 
+  # Optional local LLM provider (open source, no account, no cost). Not started by default.
+  ollama:
+    # Pinned by digest: the build (Ollama 0.40.19) that this repository's evaluation numbers were measured with.
+    image: ollama/ollama@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    profiles: ["ollama"]
+    # No authentication: loopback only, like the web front.
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
 volumes:
   api-data:
+  ollama-models:

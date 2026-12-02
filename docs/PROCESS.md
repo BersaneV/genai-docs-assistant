@@ -31,13 +31,14 @@ was observed in this repository.
 | Portuguese summary only at the end of the README | Fixed: moved to the top |
 | Commit author metadata exposed a local address | Fixed: history rewritten to the public noreply address; the tree was verified identical |
 | Evaluation numbers checked independently: build, 189 + 37 tests and both K runs reproduced exactly | Confirmed |
-| Extractive answers can start mid-sentence or be off-topic while still counting as cited | **Open**: `citedRate` checks the marker only; answer quality is not scored (stated in EVALUATION.md) |
-| Bedrock adapter never run against AWS | **Open**: only unit tests with a fake client. Needs the author's own AWS credentials |
+| Extractive answers can start mid-sentence or be off-topic while still counting as cited | **Open**: `citedRate` checks the marker only; answer quality is not scored automatically. For Ollama a manual review of 26 answers found 1 wrong and 1 embellished answer, both with a valid `[1]` (EVALUATION.md) |
+| Bedrock adapter never run against AWS | **Resolved by replacement**: removed for cost; open-source adapter (Ollama) executed for real, with measured numbers and a manual review of the answers |
+| Decision (2026-12-02): nothing paid in this project | Done: the paid-cloud provider code, tests, package and docs were deleted and replaced by a local open-source one behind the same ports; the Ollama adapter was run against the real server (timeouts and 429 only with a fake handler) |
 | CI never ran on GitHub | **Open**: the workflow and the Docker smoke test were run locally only |
-| Local cutoff not validated outside the sample dataset | **Open**: listed in the roadmap |
+| Local and Ollama cutoffs not validated outside the sample dataset | **Open**: listed in the roadmap |
 
 ## What this process does not prove
 
 - It does not prove the answers are correct: answer faithfulness is not scored.
-- It does not prove behaviour with a real embedding model or with Bedrock.
+- It does not prove behaviour beyond one small local model (`qwen2.5:1.5b`) and one embedding model on 8 short documents.
 - Passing tests show that the checks I wrote pass, not that no other defect exists.

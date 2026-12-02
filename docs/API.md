@@ -21,7 +21,7 @@ All requests with a body must send `Content-Type: application/json`. In `Develop
 { "status": "ok", "provider": "local" }
 ```
 
-`provider` is `local` or `bedrock`.
+`provider` is `local` or `ollama` (the value of `Ai:Provider`, lower-cased).
 
 ### POST /api/documents
 
@@ -44,7 +44,7 @@ Request:
 
 A document whose title already exists (compared ignoring case and surrounding spaces) is rejected with 409.
 
-Errors: 400 (validation, or content without indexable text), 409 (duplicate title), 413, 429, 503 (Bedrock only: embedding call failed).
+Errors: 400 (validation, or content without indexable text), 409 (duplicate title), 413, 429, 503 (Ollama only: embedding call failed).
 
 ### GET /api/documents
 
@@ -98,10 +98,10 @@ Request:
   Not every citation has to be referenced by a marker.
 - `score` is the cosine similarity of the chunk with the question (higher is better).
 - `snippet` is the beginning of the chunk, at most 240 characters followed by `...` when truncated.
-- When no chunk reaches the cutoff `Rag:MinScoreByProvider:<provider>` (Local `0.12`, Bedrock `0.0`), no model is called and the response is
+- When no chunk reaches the cutoff `Rag:MinScoreByProvider:<provider>` (Local `0.12`, Ollama `0.55`), no model is called and the response is
   `"answer": "I could not find relevant information about this question in the indexed documents."` with `"citations": []`.
 
-Errors: 400 (validation), 413, 429 (rate limit or Bedrock throttling), 503 (provider unavailable).
+Errors: 400 (validation), 413, 429 (rate limit, or the provider answered 429), 503 (provider unavailable).
 
 ### POST /api/evaluations/run
 
@@ -145,8 +145,7 @@ documents first), with K = `Rag:DefaultTopK`. A dataset case is `{"question", "e
 | `cases[].rank` | 1-based position of the expected document; `null` on a miss or a negative case |
 | `cases[].refused` / `cases[].cited` | the answer was "no relevant information" / it has a valid marker |
 
-The metrics beyond `hitAtK`, `hitRate` and `citedRate` were added after the first version, together with negative cases. The endpoint runs one ask per case, so with Bedrock it is slow and costs
-tokens; it shares the strict `ai` rate limit. Errors: 429, 503, 500 if the dataset file is missing or invalid.
+The metrics beyond `hitAtK`, `hitRate` and `citedRate` were added after the first version, together with negative cases. The endpoint runs one ask per case, so with Ollama it takes minutes on a CPU (the request stays open until the last case finishes; a reverse proxy needs a read timeout above that); it shares the strict `ai` rate limit. Errors: 429, 503, 500 if the dataset file is missing or invalid.
 
 ## Errors
 
@@ -185,18 +184,17 @@ Keys are read from `appsettings.json`, then environment variables (`__` replaces
 
 | Key | Default | Notes |
 |---|---|---|
-| `Ai:Provider` | `Local` | `Local` or `Bedrock` |
+| `Ai:Provider` | `Local` | `Local` or `Ollama` |
 | `Sqlite:Path` | `genai-docs.db` | relative to the working directory |
 | `Seed:Enabled` / `Seed:Path` | `false` / `data/sample-docs` | relative paths resolve against the application directory |
 | `Evaluation:DatasetPath` | `data/eval/dataset.json` | same resolution rule |
 | `Rag:ChunkSize` / `Rag:ChunkOverlap` | `800` / `120` | characters; overlap must be smaller than size |
 | `Rag:DefaultTopK` | `4` | |
-| `Rag:MinScoreByProvider:Local` / `:Bedrock` | `0.12` / `0.0` | similarity cutoff per provider; the Local value was tuned on the sample dataset (see EVALUATION.md) |
+| `Rag:MinScoreByProvider:Local` / `:Ollama` | `0.12` / `0.55` | similarity cutoff per provider; both values were tuned on the sample dataset (see EVALUATION.md) |
 | `Limits:MaxRequestBodyBytes` | `1048576` | |
 | `RateLimit:PermitLimit` / `AiPermitLimit` / `WindowSeconds` | `60` / `20` / `60` | |
 | `Cors:AllowedOrigins` | `[]` | e.g. `Cors__AllowedOrigins__0=http://localhost:4200` |
-| `Bedrock:Region` | none | required with the Bedrock provider |
-| `Bedrock:AnswerModelId` | none | required; a model or inference-profile id enabled in **your** account and region |
-| `Bedrock:EmbeddingModelId` / `EmbeddingDimensions` | `amazon.titan-embed-text-v2:0` / `1024` | Titan V2 format; 256, 512 or 1024 |
-| `Bedrock:GuardrailId` / `GuardrailVersion` | empty | optional; set both |
-| `Bedrock:TimeoutSeconds` / `MaxRetries` / `MaxOutputTokens` / `Temperature` | `30` / `2` / `512` / `0` | |
+| `Ollama:BaseUrl` | `http://127.0.0.1:11434` | absolute http or https URL of the Ollama server |
+| `Ollama:EmbeddingModel` / `AnswerModel` | `nomic-embed-text` / `qwen2.5:1.5b` | must be pulled in Ollama; the embedding model name is part of the stored vector's model id |
+| `Ollama:TimeoutSeconds` / `MaxRetries` / `MaxOutputTokens` / `Temperature` | `120` / `2` / `512` / `0` | timeout per attempt; extra attempts; `num_predict`; sampling temperature |
+| `Ollama:RetryDelayMilliseconds` | `250` | base pause between attempts, multiplied by the attempt number |

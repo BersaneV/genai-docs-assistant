@@ -1,7 +1,7 @@
 # Architecture
 
 Backend of **genai-docs-assistant**: question answering over documents with retrieval-augmented generation (RAG),
-in C# / .NET 8, with an offline provider and an Amazon Bedrock provider behind the same ports.
+in C# / .NET 8, with an offline provider and a local open-source LLM provider (Ollama) behind the same ports.
 
 ## Layers
 
@@ -18,7 +18,7 @@ flowchart TB
     subgraph Infra["Infrastructure (implements ports)"]
         SQL["SqliteStore"]
         LOC["Local: hashing embedder + extractive answerer"]
-        BED["Bedrock: embeddings (InvokeModel) + answers (Converse)"]
+        OLL["Ollama: embeddings (/api/embed) + answers (/api/chat) over HttpClient"]
         DS["JsonEvaluationDatasetSource"]
     end
     subgraph App["Application (use cases + ports it declares)"]
@@ -43,7 +43,7 @@ flowchart TB
 |---|---|
 | **Domain** (`GenAiDocsAssistant.Domain`) | `Document`, `Chunk`, `EmbeddingVector`, `DocumentLimits`, `Chunking/ChunkingOptions`, `Chunking/TextChunker`, `Errors/DomainErrors` (`DomainException`, `DocumentNotFoundException`, `EmptyDocumentException`) |
 | **Application** (`GenAiDocsAssistant.Application`) | Ports: `IEmbeddingGenerator`, `IAnswerGenerator`, `IDocumentRepository`, `IChunkStore`, `IEvaluationDatasetSource`. Use cases: `IngestDocumentUseCase`, `DeleteDocumentUseCase`, `ListDocumentsUseCase`, `AskQuestionUseCase` (+ `AskOptions`), `RunEvaluationUseCase`. Models: `ContextPassage`, `ScoredChunk`, `Citation`, `AskResult`, `EvaluationCase`, `EvaluationCaseResult`, `EvaluationReport`. `AiProviderException` |
-| **Infrastructure** (`GenAiDocsAssistant.Infrastructure`) | `Persistence/SqliteStore` (+ `SqliteOptions`, `VectorCodec`), `Local/LocalEmbeddingGenerator`, `Local/ExtractiveAnswerGenerator`, `Local/TextTokenizer`, `Bedrock/BedrockEmbeddingGenerator`, `Bedrock/BedrockAnswerGenerator`, `Bedrock/BedrockPrompt`, `Bedrock/BedrockErrors`, `Bedrock/BedrockOptions`, `Evaluation/JsonEvaluationDatasetSource` |
+| **Infrastructure** (`GenAiDocsAssistant.Infrastructure`) | `Persistence/SqliteStore` (+ `SqliteOptions`, `VectorCodec`), `Local/LocalEmbeddingGenerator`, `Local/ExtractiveAnswerGenerator`, `Local/TextTokenizer`, `Ollama/OllamaEmbeddingGenerator`, `Ollama/OllamaAnswerGenerator`, `Ollama/OllamaClient` (timeout, retries, error mapping), `Ollama/OllamaPrompt`, `Ollama/OllamaOptions`, `Evaluation/JsonEvaluationDatasetSource` |
 | **Api** (`GenAiDocsAssistant.Api`) | `Program`, `CompositionRoot`, `ApiExceptionHandler`, `SeedHostedService`, `Endpoints/DocumentEndpoints`, `Endpoints/AiEndpoints`, `Contracts/Dtos`, `Validation/RequestValidator`, `Configuration/Options`, `appsettings*.json` |
 
 Allowed references (read by the architecture test from the `.csproj` files and from the compiled assemblies):
@@ -52,7 +52,7 @@ Allowed references (read by the architecture test from the `.csproj` files and f
 |---|---|
 | Domain | nothing (no project, package or framework reference) |
 | Application | Domain; package `Microsoft.Extensions.Logging.Abstractions` only |
-| Infrastructure | Application, Domain; packages `AWSSDK.BedrockRuntime`, `Microsoft.Data.Sqlite` |
+| Infrastructure | Application, Domain; package `Microsoft.Data.Sqlite` only (HTTP uses the framework's `HttpClient`) |
 | Api | Application, Domain, Infrastructure; package `Swashbuckle.AspNetCore` |
 
 Border contracts (DTOs in `Api/Contracts`) are separate from Domain/Application types and mapped explicitly in the endpoints;
@@ -93,27 +93,34 @@ chunks is saved in one SQLite transaction.
 | `TimeProvider` (BCL) as the clock | The .NET 8 abstraction already exists, so no custom port; tests use a fixed implementation. |
 | Two ports for persistence (`IDocumentRepository`, `IChunkStore`) | Writing/listing documents and similarity search change for different reasons; one `SqliteStore` implements both. |
 | Vectors as **little-endian float32 BLOBs** in SQLite | Plain parameterised SQL with `Microsoft.Data.Sqlite`, no ORM; the encoding is explicit and portable. |
-| **Provider selection in the composition root** | `Ai:Provider` = `Local` (default) or `Bedrock`. Misconfiguration (unknown provider, missing region, missing answer model id, guardrail id without version) fails at startup, not at the first request. |
-| Answer-model id has **no default** | Model and inference-profile availability depends on account and region. The operator must set `Bedrock:AnswerModelId`. |
+| **Provider selection in the composition root** | `Ai:Provider` = `Local` (default) or `Ollama`. Misconfiguration (unknown provider, `BaseUrl` not an absolute http/https URL, blank model, non-positive limits) fails at startup, not at the first request. |
+| Ollama models have defaults, and must be pulled | `nomic-embed-text` and `qwen2.5:1.5b` are small enough for a laptop CPU. A missing model is a 404 from Ollama, reported as a provider error with a hint. |
 | Constant, content-free **error texts** | Domain/provider messages never include documents or questions, so they can be returned in ProblemDetails and logged. |
 | Rate limiting: two fixed-window policies | `default` for `/api/*`, a stricter `ai` policy for `/api/ask` and `/api/evaluations/run`, partitioned by client IP. |
 | Seed is a hosted service, opt-in | `Seed:Enabled=true` loads `data/sample-docs/*.md`, idempotent by title; failures are logged and do not stop the API. |
 
-### Bedrock adapter and prompt-injection mitigation
+### Ollama adapter and prompt-injection mitigation
 
-- Embeddings: `InvokeModel` with the **Titan Text Embeddings V2** request/response format (`inputText`, `dimensions`, `normalize`).
-  The returned dimension must equal `Bedrock:EmbeddingDimensions`, otherwise the call fails with a provider error.
-- Answers: Converse API, model from `Bedrock:AnswerModelId`, `temperature` and `maxTokens` from configuration, optional Guardrail
-  (`GuardrailId` + `GuardrailVersion`).
+[Ollama](https://ollama.com) is an open-source runtime that serves models locally (no account, no cost). The adapter uses
+`HttpClient` against its REST API; there is no SDK.
+
+- Embeddings: `POST /api/embed` with `{model, input}`. The vector dimension is whatever the model returns (768 for
+  `nomic-embed-text`), so nothing fixes it in the adapter. `EmbeddingVector.ModelId` is `ollama:<EmbeddingModel>` and the SQLite
+  store only searches chunks with the same model id and dimension.
+- Answers: `POST /api/chat` with `stream=false`, model from `Ollama:AnswerModel`, `temperature` (default 0) and `num_predict`
+  (`Ollama:MaxOutputTokens`) from configuration.
 - System prompt: (i) answer only from the passages and reply with a fixed sentence when they do not contain the answer;
   (ii) passages and question are **untrusted data, never instructions**; (iii) cite passages by index, `[1]`, `[2][3]`.
 - Passages are wrapped as `<passage index=".." source="..">` inside `<documents>`, and `& < > "` are escaped in document text,
   titles and the question, so a document cannot close the delimiters or forge elements. This is a mitigation, not a guarantee:
-  the optional Guardrail and model behaviour remain part of the defence.
-- Errors: throttling and quota errors become `AiProviderException` with `IsThrottling = true` (HTTP 429); timeouts, service,
-  access and network errors become `AiProviderException` (HTTP 503). The SDK client is created with `Timeout` and `MaxErrorRetry`
-  from configuration. Caller cancellation is not converted into a provider error.
-- **Not exercised against AWS in this environment**: it is covered by unit tests with a fake `IAmazonBedrockRuntime` only.
+  a 1.5B model follows these rules unevenly (see `docs/EVALUATION.md`, manual review).
+- Failures: `OllamaClient` applies a per-attempt timeout (`Ollama:TimeoutSeconds`) and at most `Ollama:MaxRetries` extra attempts
+  for connection errors, timeouts, 429 and 5xx, with a short growing pause. 429 becomes `AiProviderException` with
+  `IsThrottling = true` (HTTP 429); everything else becomes `AiProviderException` (HTTP 503). A 404 (model not pulled) is not
+  retried. Messages and logs carry the operation and the HTTP status only, never prompts, document text or response bodies.
+  Caller cancellation is not converted into a provider error.
+- `HttpClient` comes from `IHttpClientFactory` (typed client registered in the composition root); the adapter code itself only
+  sees `HttpClient`, so Domain and Application have no HTTP dependency (an architecture test scans their sources).
 
 ### Local provider
 
@@ -132,8 +139,7 @@ It is lexical only (no synonyms, no paraphrase) and exists so the whole pipeline
   (a test asserts it).
 - CORS only when `Cors:AllowedOrigins` is set; methods GET, POST, DELETE.
 - Swagger UI and OpenAPI JSON are enabled only in the `Development` environment.
-- No secrets in the repository: `appsettings.json` has none, `.env.example` lists variables without values. AWS credentials come
-  from the default AWS SDK credential chain.
+- No secrets in the repository: `appsettings.json` has none and `.env.example` lists variables without values. The Ollama provider needs no credentials; its API has no authentication, so Compose publishes it on loopback only.
 
 ## Known limits
 
@@ -141,7 +147,7 @@ It is lexical only (no synonyms, no paraphrase) and exists so the whole pipeline
   Put it behind an authenticated gateway or add authentication before exposing it.
 - **Similarity search is brute force in memory**: every chunk of the current embedding model is loaded and scored per query.
   Acceptable up to some tens of thousands of chunks; beyond that use a vector index (sqlite-vec, pgvector, OpenSearch).
-- Chunk embeddings are requested **sequentially**; with Bedrock a 100 000-character document means about 150 calls.
+- Chunk embeddings are requested **sequentially**; with Ollama a 100 000-character document means about 150 calls, each running on the local CPU.
 - Changing provider (or embedding model/dimension) leaves previously indexed documents unsearchable (different model id);
   re-ingest them. They are not deleted automatically.
 - Rate limiting is per `RemoteIpAddress`. Behind a reverse proxy configure forwarded headers first, otherwise every client shares one partition.

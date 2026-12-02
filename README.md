@@ -4,16 +4,17 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **What it shows:** a generative-AI feature engineered end to end in C# / .NET 8 and Angular: layered architecture enforced by a test,
-a swappable provider, an evaluation that reports its own failures, 189 backend and 37 frontend tests, and a Docker stack with a smoke test.
-What it does not show: a run against a real LLM (the Bedrock adapter is untested against AWS).
+a swappable provider, an evaluation that reports its own failures, 213 backend and 37 frontend tests, and a Docker stack with a smoke test.
+It was run for real against a small open-source LLM served locally by Ollama (`qwen2.5:1.5b` with `nomic-embed-text`), with measured numbers and a
+manual review of the answers, which found weaknesses. What it does not show: a large model, a large corpus, or an automated check of answer faithfulness.
 
 A question-answering assistant over your own documents, built with retrieval-augmented generation (RAG): documents are split into
 chunks, embedded and stored; a question retrieves the most similar chunks and an answer is produced with `[n]` citations that point
 back to those chunks. Backend in C# / .NET 8 (clean architecture), frontend in Angular.
 
 It runs **fully offline** with a deterministic local provider, so anyone can clone it and try the whole pipeline without an account
-or a key. An **Amazon Bedrock** adapter (Titan embeddings, Converse API, optional Guardrail) sits behind the same ports.
-**The Bedrock adapter has not been exercised against AWS in this repository**; see [Using Amazon Bedrock](#using-amazon-bedrock).
+or a key. An **Ollama** adapter (open-source models served locally over its REST API, no SDK, no cost) sits behind the same ports and
+was exercised for real; see [Using Ollama](#using-ollama) and [docs/EVALUATION.md](docs/EVALUATION.md).
 
 **Resumo em português**
 
@@ -21,11 +22,15 @@ O genai-docs-assistant é um assistente de perguntas e respostas sobre documento
 em trechos, vetorizados e guardados em SQLite, e cada pergunta recupera os trechos mais próximos e devolve uma resposta com citações
 `[n]` que apontam para a origem.
 O backend é em C# / .NET 8 com arquitetura em camadas (Domínio, Aplicação, Infraestrutura, API) e o frontend em Angular.
-Roda totalmente offline com um provedor local determinístico; existe também um adaptador para o Amazon Bedrock, que não foi
-exercitado contra a AWS neste repositório (só testes unitários com cliente falso).
+Roda totalmente offline com um provedor local determinístico; existe também um adaptador para o Ollama (modelos open source rodando
+localmente, sem custo e sem conta), que foi executado de verdade: embeddings `nomic-embed-text` e respostas `qwen2.5:1.5b`.
 Para subir tudo: `docker compose up --build` e abrir http://localhost:8080.
-A avaliação offline (provedor local, 8 documentos, 36 perguntas: 24 com resposta e 12 fora do assunto) deu hit@4 de 83,3%, hit@1 de 75%,
-MRR de 0,79 e 83,3% de recusas corretas; os erros são mostrados, e o embedder é lexical, então paráfrases são o ponto fraco.
+A avaliação (8 documentos, 36 perguntas: 24 com resposta e 12 fora do assunto) deu, com o provedor local, hit@4 de 83,3%, hit@1 de 75%,
+MRR de 0,79 e 83,3% de recusas corretas (o embedder é lexical, então paráfrases são o ponto fraco); com o Ollama deu hit@4 e hit@1 de 100%,
+MRR 1,0, citações em 24 de 24 respostas e 12 de 12 recusas, cerca de 2,3 s por pergunta em CPU. Esses números do Ollama vêm de um conjunto
+pequeno que também serviu para escolher o corte de relevância e o prompt. Uma revisão manual de 26 respostas (feita por uma IA, não por
+uma pessoa) achou 1 resposta errada e 1 com trecho inventado, ambas com citação válida; o modelo de 1,5B também não é determinístico.
+Os erros são mostrados, não escondidos.
 O desenvolvimento foi assistido por agentes de IA sob especificação, critérios de aceite e gates de verificação definidos por mim
 (testes por camada, teste de arquitetura com controle negativo, build sem warnings, avaliação e jornada de ponta a ponta).
 Limitações conhecidas: não há autenticação (não exponha publicamente), a busca é em memória e o CI ainda não rodou no GitHub (o stack Docker foi validado localmente com `scripts/smoke.sh`).
@@ -36,7 +41,7 @@ Limitações conhecidas: não há autenticação (não exponha publicamente), a 
 
 I built it as a portfolio project to show, end to end and in a small codebase, how a generative-AI feature can be engineered rather
 than demoed: explicit layers and ports, a provider that can be swapped without touching the use cases, input validation, rate
-limiting, structured logs without document text, prompt-injection mitigation in the Bedrock prompt, an evaluation endpoint with honest
+limiting, structured logs without document text, prompt-injection mitigation in the prompt, an evaluation endpoint with honest
 numbers, and tests at every layer. The method and what the reviews found, including what is still open, are in [docs/PROCESS.md](docs/PROCESS.md).
 
 ## Screenshots
@@ -65,7 +70,7 @@ flowchart LR
     subgraph Infra["Infrastructure: implements the ports"]
         SQL[("SQLite: documents, chunks, vectors")]
         LOC["Local provider (offline)"]
-        BED["Amazon Bedrock provider"]
+        OLL["Ollama provider (HttpClient)"]
     end
     Api --> App
     Api --> Infra
@@ -76,7 +81,7 @@ flowchart LR
 ```
 
 Dependencies point inward only, and an architecture test enforces it. Details, the request flow, design decisions and the
-Bedrock prompt-injection mitigation are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the HTTP contract is in
+prompt-injection mitigation are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); the HTTP contract is in
 [docs/API.md](docs/API.md).
 
 ## Quickstart with Docker
@@ -122,69 +127,89 @@ Configuration keys are listed in [docs/API.md](docs/API.md#configuration-referen
 
 ```bash
 dotnet build -warnaserror                 # 0 warnings, 0 errors is the bar
-dotnet test                               # backend: 189 tests
+dotnet test                               # backend: 213 tests
 cd web && npx ng test --watch=false       # frontend: 37 tests
 cd web && npx ng build                    # production build
 ```
 
 The backend suite has one xUnit project per layer: domain rules, use cases against in-memory port doubles, infrastructure adapters
-(SQLite temp files, a fake Bedrock client), the HTTP API (`WebApplicationFactory`), and an architecture test that reads the project
+(SQLite temp files, a fake `HttpMessageHandler` for the Ollama adapter), the HTTP API (`WebApplicationFactory`), and an architecture test that reads the project
 files and the compiled assemblies to enforce the dependency rule.
 
 ## Evaluation results
 
-Real numbers from `POST /api/evaluations/run`, measured on 2026-12-02 with the **Local** provider (offline), 8 sample documents and
-36 questions (24 answerable, of which 8 are paraphrases, and 12 off-topic that must be refused). Nothing here was measured against Bedrock.
+Real numbers from `POST /api/evaluations/run`, measured on 2026-12-02 with 8 sample documents and 36 questions (24 answerable, of which
+8 are paraphrases, and 12 off-topic that must be refused). Local = offline lexical provider; Ollama = `nomic-embed-text` + `qwen2.5:1.5b`
+on a laptop CPU.
 
-| K | hit@K | hit@1 | MRR | cited rate | correct refusals |
-|---|---|---|---|---|---|
-| 4 (default) | 20 of 24 (83.3%) | 18 of 24 (75.0%) | 0.79 | 87.5% | 10 of 12 (83.3%) |
-| 1 | 18 of 24 (75.0%) | 18 of 24 (75.0%) | 0.75 | 87.5% | 10 of 12 (83.3%) |
+| Provider | K | hit@K | hit@1 | MRR | cited rate | correct refusals |
+|---|---|---|---|---|---|---|
+| Local | 4 (default) | 20 of 24 (83.3%) | 18 of 24 (75.0%) | 0.79 | 87.5% | 10 of 12 (83.3%) |
+| Local | 1 | 18 of 24 (75.0%) | 18 of 24 (75.0%) | 0.75 | 87.5% | 10 of 12 (83.3%) |
+| Ollama | 4 (default) | 24 of 24 (100%) | 24 of 24 (100%) | 1.00 | 24 of 24 (100%) | 12 of 12 (100%) |
+| Ollama | 1 | 24 of 24 (100%) | 24 of 24 (100%) | 1.00 | 23 of 24 (95.8%) | 12 of 12 (100%) |
 
-Six of the 36 cases fail at K=4 and the Evaluation screen and [docs/EVALUATION.md](docs/EVALUATION.md) show each one with its cause:
-paraphrases the lexical embedder cannot match, and two off-topic questions that share words with a document. Read the numbers with care:
+Latency with Ollama (CPU only): about 2.3 s per question on average through `/api/ask` (3.1 s when the answer model runs, 0.04 s when the
+cutoff refuses first, 6.7 s for the first call after the model was unloaded); the 36-case evaluation took 54.6 s at K=4.
+
+Six of the 36 cases fail at K=4 with the Local provider; the Evaluation screen and [docs/EVALUATION.md](docs/EVALUATION.md) show each one
+with its cause. Read the numbers with care:
 
 - The dataset is small and was written by the same person who wrote the documents. The 8 paraphrases and 12 off-topic questions were
   added after the first, easier 16-question version scored 16 of 16.
-- The Local similarity cutoff (`0.12`) was chosen by looking at this dataset's scores, so it is tuned on the data it is reported on.
-- `citedRate` only says the answer contains a valid `[n]` marker; answer correctness is not scored.
+- The similarity cutoffs (Local `0.12`, Ollama `0.55`) and the Ollama answer prompt were chosen by looking at this dataset, so they are
+  tuned on the data they are reported on. The 100% rows are a favourable, small-sample result, not a general claim.
+- `citedRate` only says the answer contains a valid `[n]` marker; it does not score correctness.
+- **Manual review of the Ollama answers** (by an AI assistant, not a person; 24 answerable questions plus 2 off-topic that reached the
+  model, one run): 18 faithful and complete, 4 faithful but incomplete, 1 with an invented clause, 1 wrong (it named the wrong role),
+  0 ignoring the `[n]` rule. Both bad answers carry a valid `[1]`. Answers also differ between runs at temperature 0. Details and the
+  prompt iterations (citations went from 4 of 24 to 24 of 24 after two prompt changes) are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-## Using Amazon Bedrock
+## Using Ollama
 
-The Bedrock provider needs your own AWS account, a region, and a model enabled for it. There is deliberately no default answer model.
+[Ollama](https://ollama.com) is an open-source runtime that serves models locally; nothing here needs an account, a key or a paid
+service. The adapter talks to its REST API (`/api/embed`, `/api/chat`) with `HttpClient`, no SDK.
 
 | Variable (Docker) | Configuration key | Meaning |
 |---|---|---|
-| `AI_PROVIDER=Bedrock` | `Ai:Provider` | switch from `Local` |
-| `BEDROCK_REGION` | `Bedrock:Region` | for example `us-east-1` |
-| `BEDROCK_ANSWER_MODEL_ID` | `Bedrock:AnswerModelId` | model or inference-profile id enabled in **your** account and region |
-| `BEDROCK_EMBEDDING_MODEL_ID` | `Bedrock:EmbeddingModelId` | default `amazon.titan-embed-text-v2:0` |
-| `BEDROCK_GUARDRAIL_ID` + `BEDROCK_GUARDRAIL_VERSION` | `Bedrock:GuardrailId` / `GuardrailVersion` | optional; set both or neither |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS SDK credential chain | passed from your shell, never stored in the repository |
+| `AI_PROVIDER=Ollama` | `Ai:Provider` | switch from `Local` |
+| `OLLAMA_BASE_URL` (Compose sets `http://ollama:11434`) | `Ollama:BaseUrl` | absolute http or https URL; default `http://127.0.0.1:11434` without Docker |
+| `OLLAMA_EMBEDDING_MODEL` | `Ollama:EmbeddingModel` | default `nomic-embed-text` (768 dimensions; the model name is part of the stored vector's id) |
+| `OLLAMA_ANSWER_MODEL` | `Ollama:AnswerModel` | default `qwen2.5:1.5b` |
+| | `Ollama:TimeoutSeconds` / `MaxRetries` / `MaxOutputTokens` / `Temperature` | `120` / `2` / `512` / `0` |
+| | `Rag:MinScoreByProvider:Ollama` | `0.55`, measured on the sample dataset (see EVALUATION.md) |
 
-With Docker, export the credentials in your shell (or put them in your private, git-ignored `.env`) and start from a fresh volume,
-because vectors from different models are not comparable and the seed skips titles that already exist:
+Without Docker for the API (Ollama installed on the host, or any container exposing port 11434 on loopback):
 
 ```bash
-docker compose down -v
-AI_PROVIDER=Bedrock BEDROCK_REGION=us-east-1 BEDROCK_ANSWER_MODEL_ID=<your model or profile id> \
-  docker compose up --build
+ollama pull nomic-embed-text && ollama pull qwen2.5:1.5b    # about 1.3 GB in total, once
+Ai__Provider=Ollama Seed__Enabled=true ASPNETCORE_URLS=http://localhost:5080 dotnet run --project src/GenAiDocsAssistant.Api
 ```
 
-Without Docker, set `Ai__Provider=Bedrock`, `Bedrock__Region`, `Bedrock__AnswerModelId` (and the optional keys) as environment
-variables and run the API as above. Misconfiguration fails at startup, not at the first request.
+With Docker Compose, the optional `ollama` service (profile `ollama`, named volume for the models, published on `127.0.0.1` only)
+runs the server next to the API. Start from a fresh volume, because vectors from different models are not comparable and the seed
+skips titles that already exist:
 
-**Status:** the adapter is covered by unit tests with a fake `IAmazonBedrockRuntime` only. Request and response formats, throttling,
-Guardrail behaviour and latency are unverified against the real service. If you run it, please record the outcome in
-`docs/EVALUATION.md` in a new section with the date, region, model ids, K, the `/api/evaluations/run` totals and any problem
-found, and keep the Local results as they are. Running the evaluation calls the model once per case and costs tokens.
+```bash
+echo "AI_PROVIDER=Ollama" >> .env          # .env is git-ignored
+docker compose down -v
+docker compose --profile ollama up -d --build
+docker compose exec ollama ollama pull nomic-embed-text
+docker compose exec ollama ollama pull qwen2.5:1.5b
+docker compose restart api                # the seed ran before the models existed; re-seed now
+```
+
+The default stack (`docker compose up --build`) is unchanged: Local provider, no Ollama container. Misconfiguration (bad `BaseUrl`,
+blank model) fails at startup. A missing model or an unreachable server returns 503 from the API with a short, content-free message.
+The Compose files were not run with the `ollama` profile in this environment (no Compose plugin available); the adapter itself was run
+against a real Ollama container.
 
 ## How it was built
 
 Development was assisted by AI agents working to a specification I wrote. I defined the scope, the layer rules and the acceptance
 criteria for each slice, and the work was only accepted when the verification gates passed:
 
-- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 189 backend and 37 frontend tests;
+- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 213 backend and 37 frontend tests;
 - an architecture test that enforces the dependency rule, checked with a negative control (a forbidden package added to the Domain
   project made it fail, and reverting made it pass; recorded in [docs/EVALUATION.md](docs/EVALUATION.md));
 - `dotnet build -warnaserror` with no warnings;
@@ -199,18 +224,19 @@ reviewed against that specification and corrected where it fell short.
 
 - **No authentication or authorisation.** Do not expose it publicly as it is; Compose publishes on loopback only.
 - Similarity search is brute force in memory (fine up to some tens of thousands of chunks); a real deployment would use a vector index.
-- Chunk embeddings are requested sequentially, so large documents are slow with Bedrock.
+- Chunk embeddings are requested sequentially, so large documents are slow with Ollama on a CPU.
 - Changing provider or embedding model leaves earlier documents unsearchable until they are re-ingested.
 - Rate limiting is per client IP; behind the bundled nginx all clients share the proxy's address, so it acts as one global bucket
   unless forwarded headers are configured.
-- The Local provider is lexical and English-only. The Bedrock adapter is untested against AWS.
+- The Local provider is lexical and English-only. The Ollama results come from a 1.5B model, one small English corpus and one run each:
+  answers vary between runs, 2 of 24 reviewed answers were flawed, and there is no automated faithfulness check.
 - No pagination, no document update endpoint. The CI workflow has not run on GitHub yet; the Docker stack passes `scripts/smoke.sh` locally.
 
 More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#known-limits).
 
 ## Roadmap
 
-- Run and record the evaluation with the Bedrock provider (needs your own AWS credentials) and validate the cutoff on questions outside this dataset.
+- Validate the cutoffs and the Ollama prompt on documents and questions outside this dataset, and try a larger answer model.
 - Authentication in front of the API, and forwarded-headers support for per-client rate limiting.
 - A vector index instead of in-memory search, and batched embedding calls.
 - An LLM-judge or human-reviewed score for answer faithfulness.
@@ -223,7 +249,7 @@ tests/        one xUnit project per layer, plus architecture tests
 web/          Angular frontend (+ Dockerfile, nginx.conf)
 data/         sample documents and the evaluation dataset
 docs/         architecture, API contract, evaluation, screenshots
-compose.yaml  api + web, SQLite volume
+compose.yaml  api + web, SQLite volume (+ optional ollama service)
 ```
 
 ## License

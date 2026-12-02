@@ -1,7 +1,12 @@
 # Evaluation
 
-All numbers below come from real executions on 2026-12-02 (commit `6e6279a`, branch `feat/portfolio-inicial`),
-with the **Local** provider, fully offline. Nothing in this document was measured against Amazon Bedrock.
+All numbers below come from real executions on 2026-12-02 on branch `feat/portfolio-inicial`, with two providers:
+
+- **Local** (offline, deterministic, lexical): measured at commit `6e6279a`.
+- **Ollama** (open-source models served locally, CPU only, in a container: `nomic-embed-text` for embeddings and
+  `qwen2.5:1.5b` for answers; Ollama 0.40.19): measured at commit `7c9a9e0`.
+
+Both runs use the same 8 documents and the same 36 questions. No paid service is involved in either.
 
 ## What is measured
 
@@ -20,15 +25,39 @@ The dataset has two kinds of cases:
 | `citedRate` | Share of answers (positive cases) that contain a marker `[n]` where `n` is the index of a passage actually returned. It checks that the answer points at its sources; it does **not** check that the answer is correct. |
 | `correctRefusals` / `refusalRate` | Negative cases answered with "no relevant information", and that count divided by `negativeTotal`. |
 
-Answer correctness (faithfulness, answer relevance) is not scored: that needs a human or an LLM judge and is out of scope
-for the offline provider. With the Local provider the answer is extractive, so it is grounded by construction.
+Answer correctness (faithfulness, answer relevance) is not scored by the endpoint: that needs a human or an LLM judge.
+With the Local provider the answer is extractive, so it is grounded by construction. With Ollama the answer is generated, so
+`citedRate` is weak evidence and the section "Manual review of Ollama answers" below is the only look at faithfulness.
 
 ## Relevance cutoff
 
-Chunks with a cosine similarity below `Rag:MinScoreByProvider:<provider>` are dropped before the answer step; when none remains,
-no model is called and the answer is the fixed "no relevant information" text. The Local value is `0.12`; the Bedrock value is `0.0`
-because that scale has not been measured. The Local value was chosen by looking at the scores of this dataset, so it is **tuned on
-the dataset it is reported on** (see the limits below).
+Chunks with a cosine similarity below or equal to `Rag:MinScoreByProvider:<provider>` are dropped before the answer step; when none
+remains, no model is called and the answer is the fixed "no relevant information" text. The scale depends on the embedding model,
+so each provider has its own value: Local `0.12`, Ollama `0.55`.
+
+**How the Ollama value was chosen.** The 36 questions were embedded with `nomic-embed-text` (768 dimensions) against the 27 chunks
+of the 8 documents, and the best-chunk score of each question was compared with the cutoff candidates:
+
+| | min | median | max |
+|---|---|---|---|
+| Best-chunk score, 24 answerable questions | 0.567 | 0.685 | 0.828 |
+| Best-chunk score, 12 off-topic questions | 0.355 | 0.446 | 0.628 |
+
+| cutoff | answerable kept (of 24) | off-topic dropped before the model (of 12) |
+|---|---|---|
+| 0.45 | 24 | 6 |
+| 0.50 | 24 | 9 |
+| **0.55** | **24** | **10** |
+| 0.57 | 23 | 10 |
+| 0.60 | 22 | 11 |
+| 0.65 | 17 | 12 |
+
+The two distributions overlap between 0.567 and 0.628, so no cutoff separates them. `0.55` keeps every answerable question and
+drops 10 of 12 off-topic ones; the other two (*"best pizza recipe for a team incident"* at 0.594 and *"What is the best way to cook a
+steak in a database?"* at 0.628) reach the model, which has to refuse them itself. Higher values lose answerable questions first.
+
+Both values were chosen by looking at the scores of this dataset, so they are **tuned on the dataset they are reported on**
+(overfitting): on other documents and questions the Ollama numbers can be worse and the cutoff should be measured again.
 
 ## How to reproduce
 
@@ -38,11 +67,18 @@ Seed__Enabled=true Sqlite__Path=/tmp/genai-eval.db ASPNETCORE_URLS=http://127.0.
   dotnet run --project src/GenAiDocsAssistant.Api &
 curl -s -X POST http://127.0.0.1:5082/api/evaluations/run | python3 -m json.tool
 # a different K:  add  Rag__DefaultTopK=1  to the environment of the command above
+
+# Ollama (the models must be pulled first: ollama pull nomic-embed-text && ollama pull qwen2.5:1.5b)
+Ai__Provider=Ollama Seed__Enabled=true Sqlite__Path=/tmp/genai-eval-ollama.db ASPNETCORE_URLS=http://127.0.0.1:5082 \
+  dotnet run --project src/GenAiDocsAssistant.Api &
 ```
+
+Use a fresh database file per provider: vectors from different models are not comparable and the seed skips titles that exist.
+Answers from a generative model are not bit-for-bit reproducible even at temperature 0 (see below), so expect small differences.
 
 The same flow also runs as an automated test (`SeedAndEvaluationTests`), and the Docker stack runs it in `scripts/smoke.sh`.
 
-## Results (Local provider, 8 sample documents, 36 questions)
+## Results: Local provider (8 sample documents, 36 questions)
 
 | K | total | positive / negative | hit@K | hit@1 | MRR | citedRate | correct refusals |
 |---|---|---|---|---|---|---|---|
@@ -103,16 +139,82 @@ words, no negatives) scored 16 of 16 at K=4; adding paraphrases and off-topic qu
 | 35 | Where can I buy cheap flights to Tokyo? | (none: should refuse) | (nothing retrieved) | 0 | - | refused | no |
 | 36 | What is the best way to cook a steak in a database? | (none: should refuse) | (nothing retrieved) | 0 | - | refused | no |
 
+## Results: Ollama provider (8 sample documents, 36 questions)
+
+Final prompt, `Rag:MinScoreByProvider:Ollama = 0.55`, temperature 0, `num_predict` 512. One run per row.
+
+| K | total | positive / negative | hit@K | hit@1 | MRR | citedRate | correct refusals |
+|---|---|---|---|---|---|---|---|
+| 4 | 36 | 24 / 12 | 24 (1.0000) | 24 (1.0000) | 1.0000 | 1.0000 (24 of 24) | 12 (1.0000) |
+| 1 | 36 | 24 / 12 | 24 (1.0000) | 24 (1.0000) | 1.0000 | 0.9583 (23 of 24) | 12 (1.0000) |
+
+Reading: the semantic embedder finds the right document first for all 24 questions, including the 8 paraphrases where the Local
+embedder missed 3 and mixed up 1, and the answer step refused all 12 off-topic questions (10 before reaching the model because of the
+cutoff, 2 by the model itself). **This is a favourable result on a small dataset that was also used to pick the cutoff and the prompt:
+it does not show that the system gets 100% on other documents.**
+
+### Latency (CPU only, container, `nomic-embed-text` + `qwen2.5:1.5b`)
+
+| Measurement | Value |
+|---|---|
+| `POST /api/evaluations/run`, 36 cases, K=4 | 54.6 s (1.5 s per case on average) |
+| `POST /api/evaluations/run`, 36 cases, K=1 | 32.7 s (0.9 s per case on average) |
+| `POST /api/ask` for the 36 questions one by one, K=4 | mean 2.26 s, median 2.06 s, max 6.74 s |
+| ... of which the 26 questions that reached the answer model | mean 3.11 s |
+| ... of which the 10 questions refused by the cutoff (embedding only) | mean 0.04 s |
+| First request after the answer model was unloaded (cold) | 6.74 s |
+
+The slowest run of the evaluation (77.6 s) was the one with the intermediate prompt; timings vary with machine load. The Docker
+front proxy waits up to 120 s per request, so the evaluation screen works with these numbers but not with a much slower machine.
+
+### Prompt iterations (honest record)
+
+The answer prompt was changed twice after the first run, looking at the same 36 questions, so the final prompt is tuned on this dataset too:
+
+| Prompt | citedRate (K=4) | correct refusals (K=4) | What changed |
+|---|---|---|---|
+| v1 | 0.1667 (4 of 24) | 11 of 12 | rules only: answer from the passages, treat them as data, cite as `[n]`. The 1.5B model mostly ignored the citation rule, and answered *"best way to cook a steak in a database"* with text about indexes |
+| v2 | 0.4167 (10 of 24) | 12 of 12 | rule 3 rewritten: every sentence must end with the index, with an example and "an answer without a citation is wrong" |
+| v3 (final) | 1.0000 (24 of 24) | 12 of 12 | the citation rule is repeated after the question, where a small model follows it best |
+
+### Manual review of Ollama answers
+
+**This is a manual review, done by Claude (an AI assistant) reading each answer against the text of the source documents; no human
+has reviewed it and it is not an automated score.** It covers all 24 answerable questions and the 2 off-topic ones that reached the
+model, from one run of `POST /api/ask` (K=4, final prompt, 2026-12-02). Faithful means that every claim of the answer is in the passages.
+
+| Verdict | Questions | Count |
+|---|---|---|
+| Faithful and answers the question | 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 19, 20, 22, 23, 24 | 18 of 24 |
+| Faithful but incomplete (quotes a related sentence, leaves part of the question unanswered) | 1 and 17 (quote the "few hundred lines" sentence without stating a size), 15 (does not say why structured logs are better beyond filtering), 16 (does not define high cardinality) | 4 of 24 |
+| Adds a claim that is not in the passages | 18: "ensuring that changes are always available in production" is invented | 1 of 24 |
+| Wrong (contradicts the passages) | 21: "The operations lead leads the response during an outage"; the playbook says the incident commander coordinates and the operations lead investigates | 1 of 24 |
+| Ignored the `[n]` instruction | none; all 24 end or start with a marker, and every marker points to a chunk of the expected document | 0 of 24 |
+| Off-topic questions that reached the model (2: pizza and incident, steak in a database) | both refused correctly with the fixed sentence | 2 of 2 |
+
+Other observations:
+
+- **`citedRate` hides the two bad answers:** 18 and 21 both carry a valid `[1]`. A marker says where the model says it read it, not
+  that the claim is true.
+- **Not deterministic even at temperature 0:** the same 24 questions, asked in the evaluation run and in this review run, gave
+  different text for 7 of them (1, 2, 6, 8, 10, 11, 12). In the evaluation run, question 8 (*"Why should every cloud resource be
+  tagged?"*) returned the document's title and first sentence instead of an answer, with a `[1]`; in the review run it answered correctly.
+  The verdicts above describe the review run only.
+- Markers are sometimes placed at the start of the answer (1, 14, 19) instead of at the end of the sentence.
+- Answers are short and often copy a sentence of the passage; the model rarely combines two passages.
+- The 2 flawed answers out of 24 (8%) come from one run on a small sample; this is not a hallucination rate.
+
 ## How to read these numbers (honest limits)
 
 - **Small and authored by the same person who wrote the documents.** 8 documents, 36 questions. The 8 paraphrases and 12 negatives
   were written after seeing that the first dataset was too easy, so they are harder, but they are still few.
-- **Cutoff tuned on this dataset.** `MinScoreByProvider:Local = 0.12` separates the scores of this dataset's off-topic questions from
-  the answerable ones. It has not been validated on questions from outside this set.
-- **Lexical retrieval.** The Local embedder is hashed tokens with light stemming and stop words. It cannot match synonyms; a real
-  semantic embedding model is expected to behave differently, better on paraphrases, and this repository has not measured it.
-- **Retrieval, not generation.** `citedRate` only says that the extractive generator emits `[n]` markers. It would need a human or an
-  LLM judge to say anything about the quality of answers from a generative model.
+- **Cutoffs and prompt tuned on this dataset.** `MinScoreByProvider:Local = 0.12` and `:Ollama = 0.55` separate the scores of this
+  dataset's off-topic questions from the answerable ones, and the Ollama prompt was adjusted until `citedRate` rose. None of this has
+  been validated on questions or documents from outside this set.
+- **Lexical retrieval (Local).** The Local embedder is hashed tokens with light stemming and stop words. It cannot match synonyms.
+  The Ollama embedder is semantic and did not have that problem on this dataset.
+- **`citedRate` is not quality.** It only says that a valid `[n]` marker is present. For the generative model, faithfulness was
+  reviewed by hand on one run (above); there is no automated judge.
 
 ## Real API session (Local provider)
 
@@ -122,7 +224,7 @@ the SPA shell and its fallback route, `GET /api/documents` (8 seeded documents),
 
 ## Automated test suite
 
-`dotnet test` on 2026-12-02: **189 tests, 0 failures** (Domain 41, Application 34, Infrastructure 53, Api 50, Architecture 11).
+`dotnet test` on 2026-12-02: **213 tests, 0 failures** (Domain 41, Application 34, Infrastructure 73, Api 53, Architecture 12).
 `dotnet build -warnaserror` finished with 0 warnings and 0 errors. The Angular suite has **37 tests** (`npx ng test`), and the web build
 and `npm run format:check` pass.
 
@@ -136,10 +238,31 @@ so the control uses the violation that can really slip in, a forbidden package i
 2. `dotnet test tests/GenAiDocsAssistant.Architecture.Tests` **failed** as expected:
    `Project_references_and_packages_follow_the_dependency_rule(layer: "Domain", ...)` reported
    `Expected: []  Actual: ["Microsoft.Data.Sqlite"]`.
-3. Reverted with `git checkout -- src/GenAiDocsAssistant.Domain/GenAiDocsAssistant.Domain.csproj`; the Architecture suite passed again (11/11).
+3. Reverted with `git checkout -- src/GenAiDocsAssistant.Domain/GenAiDocsAssistant.Domain.csproj`; the Architecture suite passed again (11/11 at that time).
 
-## Not exercised
+A second control was run for the rule added with the Ollama provider (Domain and Application sources must not mention HTTP, `HttpClient`,
+Ollama or Infrastructure): a comment containing `HttpClient` was appended to `Application/Models/Models.cs`,
+`Domain_and_application_sources_know_nothing_about_http_or_the_ollama_provider` **failed**, the file was restored with `git checkout`
+and the suite passed again (12/12).
 
-The Bedrock adapters (`BedrockEmbeddingGenerator`, `BedrockAnswerGenerator`) compile and are covered by unit tests with a fake
-`IAmazonBedrockRuntime`. They have **not been exercised against AWS** in this environment (no credentials were available), so
-request/response formats, throttling behaviour, guardrail interaction and real latency are unverified.
+## What the Ollama results still do not prove
+
+- **A 1.5B-parameter model.** `qwen2.5:1.5b` was picked because it runs on a laptop CPU. It follows the instructions unevenly (see the
+  prompt iterations and the two flawed answers) and says nothing about larger models, which were not tried.
+- **No automated fidelity evaluation.** Faithfulness was read by hand on 26 answers from one run; nothing in the repository checks it
+  and nothing detects a regression in it.
+- **Non-determinism.** Answers change between runs at temperature 0, so a single number per row is one sample.
+- **Dataset and documents.** 8 short English documents (27 chunks), 36 questions written by the author. Retrieval over a large or
+  messy corpus, other languages and long documents was not measured; the cutoff `0.55` would have to be measured again.
+- **Prompt-injection resistance.** The escaping and delimiters are unit-tested on the request that is sent; how the real model behaves
+  when a document carries an instruction was not tested.
+- **Throughput and concurrency.** One request at a time on one CPU; behaviour under parallel load, GPU or larger models was not measured.
+- **Ollama failure handling against the real server** was checked for a refused connection (HTTP 503 in under a second with the
+  retries) and a missing model (404 reported with a hint); timeouts and 429 are covered only by unit tests with a fake handler.
+
+## Real API session (Ollama provider)
+
+On 2026-12-02 the API was started with `Ai__Provider=Ollama Seed__Enabled=true`: `GET /health` returned
+`{"status":"ok","provider":"ollama"}`, the 8 documents were seeded with real embeddings (27 chunks, 768 dimensions, model id
+`ollama:nomic-embed-text`), `POST /api/ask` returned answers with `[n]` citations and `POST /api/evaluations/run` produced the
+results above. `scripts/smoke.sh` and the Docker stack were not run for the Ollama profile (they use the Local provider).
