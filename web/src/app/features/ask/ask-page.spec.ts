@@ -127,13 +127,11 @@ describe('AskPage', () => {
   it('shows the no-citations message when nothing was relevant', async () => {
     fixture.componentInstance['question'].set('unrelated');
     submit();
-    http
-      .expectOne('/api/ask')
-      .flush({
-        answer: 'I could not find relevant information.',
-        provider: 'local',
-        citations: [],
-      });
+    http.expectOne('/api/ask').flush({
+      answer: 'I could not find relevant information.',
+      provider: 'local',
+      citations: [],
+    });
     await settle();
     expect(text()).toContain('No passage was relevant enough to cite.');
   });
@@ -141,16 +139,14 @@ describe('AskPage', () => {
   it('shows the readable error and allows asking again', async () => {
     fixture.componentInstance['question'].set('q');
     submit();
-    http
-      .expectOne('/api/ask')
-      .flush(
-        {
-          title: 'The AI provider is unavailable',
-          detail: 'The AI provider is unavailable.',
-          status: 503,
-        },
-        { status: 503, statusText: 'x' },
-      );
+    http.expectOne('/api/ask').flush(
+      {
+        title: 'The AI provider is unavailable',
+        detail: 'The AI provider is unavailable.',
+        status: 503,
+      },
+      { status: 503, statusText: 'x' },
+    );
     await settle();
     expect(el().querySelector('[role="alert"]')?.textContent).toContain(
       'The AI provider is unavailable.',
