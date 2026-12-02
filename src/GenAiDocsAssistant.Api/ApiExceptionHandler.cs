@@ -13,6 +13,7 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems, ILogger
         var (status, title) = exception switch
         {
             DocumentNotFoundException => (StatusCodes.Status404NotFound, "Document not found"),
+            DuplicateDocumentTitleException => (StatusCodes.Status409Conflict, "Document title already exists"),
             DomainException => (StatusCodes.Status400BadRequest, "Invalid request"),
             AiProviderException { IsThrottling: true } => (StatusCodes.Status429TooManyRequests, "The AI provider is throttling requests"),
             AiProviderException => (StatusCodes.Status503ServiceUnavailable, "The AI provider is unavailable"),

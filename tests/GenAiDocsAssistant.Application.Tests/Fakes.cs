@@ -23,6 +23,18 @@ internal sealed class FakeEmbedder : IEmbeddingGenerator
     }
 }
 
+/// <summary>Yields to other work while embedding, so that unsynchronised check-then-save code would interleave.</summary>
+internal sealed class SlowEmbedder : IEmbeddingGenerator
+{
+    public string ModelId => "slow";
+
+    public async Task<EmbeddingVector> EmbedAsync(string text, CancellationToken cancellationToken)
+    {
+        await Task.Delay(30, cancellationToken);
+        return new EmbeddingVector(ModelId, new float[] { text.Length, 1 });
+    }
+}
+
 internal sealed class InMemoryRepository : IDocumentRepository
 {
     public List<(Document Document, IReadOnlyList<Chunk> Chunks)> Saved { get; } = [];

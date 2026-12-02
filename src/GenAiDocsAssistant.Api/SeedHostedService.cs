@@ -3,7 +3,7 @@ using GenAiDocsAssistant.Application.UseCases;
 
 namespace GenAiDocsAssistant.Api;
 
-/// <summary>Loads the sample documents when <c>Seed:Enabled</c> is true. Idempotent by title; failures are logged, not fatal.</summary>
+/// <summary>Loads the sample documents when <c>Seed:Enabled</c> is true. Idempotent by title (case-insensitive, like the ingestion rule); failures are logged, not fatal.</summary>
 public sealed class SeedHostedService(
     SeedOptions options,
     ListDocumentsUseCase list,
@@ -20,13 +20,13 @@ public sealed class SeedHostedService(
         try
         {
             var directory = PathResolver.Resolve(options.Path);
-            var existing = (await list.ExecuteAsync(cancellationToken)).Select(d => d.Title).ToHashSet(StringComparer.Ordinal);
+            var existing = (await list.ExecuteAsync(cancellationToken)).Select(d => d.Title).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var added = 0;
             foreach (var file in Directory.EnumerateFiles(directory, "*.md").Order(StringComparer.Ordinal))
             {
                 var content = await File.ReadAllTextAsync(file, cancellationToken);
                 var title = TitleOf(content) ?? Path.GetFileNameWithoutExtension(file);
-                if (existing.Contains(title))
+                if (!existing.Add(title))
                 {
                     continue;
                 }

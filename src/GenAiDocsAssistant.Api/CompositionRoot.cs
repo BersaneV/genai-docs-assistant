@@ -62,7 +62,7 @@ public static class CompositionRoot
 
         // Application
         services.AddSingleton(new TextChunker(new ChunkingOptions(rag.ChunkSize, rag.ChunkOverlap)));
-        services.AddSingleton(new AskOptions(rag.MinScore));
+        services.AddSingleton(new AskOptions(rag.ResolveMinScore(provider)));
         services.AddSingleton<IngestDocumentUseCase>();
         services.AddSingleton<DeleteDocumentUseCase>();
         services.AddSingleton<ListDocumentsUseCase>();

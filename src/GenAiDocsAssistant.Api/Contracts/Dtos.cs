@@ -16,18 +16,28 @@ public sealed record AskResponse(string Answer, string Provider, IReadOnlyList<C
 
 public sealed record EvaluationCaseResponse(
     string Question,
-    string ExpectedDocument,
+    string? ExpectedDocument,
+    bool ExpectRefusal,
     IReadOnlyList<string> RetrievedDocuments,
     bool Hit,
+    int? Rank,
+    bool Refused,
     bool Cited,
     string Answer);
 
 public sealed record EvaluationResponse(
     int Total,
     int K,
+    int PositiveTotal,
+    int NegativeTotal,
     int HitAtK,
     double HitRate,
+    int HitAt1,
+    double HitRateAt1,
+    double Mrr,
     double CitedRate,
+    int CorrectRefusals,
+    double RefusalRate,
     IReadOnlyList<EvaluationCaseResponse> Cases);
 
 public sealed record HealthResponse(string Status, string Provider);

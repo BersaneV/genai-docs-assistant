@@ -50,6 +50,61 @@ public class DocumentUseCaseTests
         Assert.Empty(_repository.Saved);
     }
 
+    [Theory]
+    [InlineData("My doc")]
+    [InlineData("my DOC")]
+    [InlineData("   My doc\t")]
+    public async Task Ingest_rejects_a_duplicate_title_ignoring_case_and_edge_spaces_before_embedding(string title)
+    {
+        var ingest = Ingest();
+        await ingest.ExecuteAsync("My doc", "first content", CancellationToken.None);
+        var embeddedBefore = _embedder.Embedded.Count;
+
+        await Assert.ThrowsAsync<DuplicateDocumentTitleException>(() => ingest.ExecuteAsync(title, "other content", CancellationToken.None));
+
+        Assert.Single(_repository.Saved);
+        Assert.Equal(embeddedBefore, _embedder.Embedded.Count);
+    }
+
+    [Fact]
+    public async Task Ingest_accepts_a_title_again_after_the_document_was_deleted()
+    {
+        var ingest = Ingest();
+        var first = await ingest.ExecuteAsync("My doc", "first content", CancellationToken.None);
+        await new DeleteDocumentUseCase(_repository, NullLogger<DeleteDocumentUseCase>.Instance).ExecuteAsync(first.Id, CancellationToken.None);
+
+        await ingest.ExecuteAsync("My doc", "second content", CancellationToken.None);
+
+        Assert.Single(_repository.Saved);
+    }
+
+    [Fact]
+    public async Task Concurrent_ingestions_of_the_same_title_save_exactly_one_document()
+    {
+        var ingest = new IngestDocumentUseCase(
+            new TextChunker(new ChunkingOptions(60, 0)),
+            new SlowEmbedder(),
+            _repository,
+            new FixedTimeProvider(Now),
+            NullLogger<IngestDocumentUseCase>.Instance);
+
+        var attempts = await Task.WhenAll(Enumerable.Range(0, 4).Select(async i =>
+        {
+            try
+            {
+                await ingest.ExecuteAsync("Same title", $"content number {i}", CancellationToken.None);
+                return true;
+            }
+            catch (DuplicateDocumentTitleException)
+            {
+                return false;
+            }
+        }));
+
+        Assert.Equal(1, attempts.Count(ok => ok));
+        Assert.Single(_repository.Saved);
+    }
+
     [Fact]
     public async Task Delete_removes_an_existing_document()
     {

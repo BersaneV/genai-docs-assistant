@@ -32,10 +32,18 @@ public static class AiEndpoints
             return Results.Ok(new EvaluationResponse(
                 report.Total,
                 report.K,
+                report.PositiveTotal,
+                report.NegativeTotal,
                 report.HitAtK,
                 report.HitRate,
+                report.HitAt1,
+                report.HitRateAt1,
+                report.Mrr,
                 report.CitedRate,
-                report.Cases.Select(c => new EvaluationCaseResponse(c.Question, c.ExpectedDocument, c.RetrievedDocuments, c.Hit, c.Cited, c.Answer)).ToList()));
+                report.CorrectRefusals,
+                report.RefusalRate,
+                report.Cases.Select(c => new EvaluationCaseResponse(
+                    c.Question, c.ExpectedDocument, c.ExpectRefusal, c.RetrievedDocuments, c.Hit, c.Rank, c.Refused, c.Cited, c.Answer)).ToList()));
         }).WithTags("Evaluation").RequireRateLimiting(RateLimitPolicy);
 
         return api;

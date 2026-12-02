@@ -19,7 +19,7 @@ public static class DocumentEndpoints
             }
 
             var document = await ingest.ExecuteAsync(request!.Title!, request.Content!, ct);
-            return Results.Json(new DocumentCreatedResponse(document.Id, document.Title, document.ChunkCount), statusCode: StatusCodes.Status201Created);
+            return Results.Created($"/api/documents/{document.Id}", new DocumentCreatedResponse(document.Id, document.Title, document.ChunkCount));
         });
 
         documents.MapGet("/", async (ListDocumentsUseCase list, CancellationToken ct) =>

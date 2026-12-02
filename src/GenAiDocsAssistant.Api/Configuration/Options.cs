@@ -8,7 +8,14 @@ public sealed class RagOptions
 
     public int DefaultTopK { get; init; } = 4;
 
-    public double MinScore { get; init; }
+    /// <summary>Explicit cosine cutoff; when unset, <see cref="MinScoreByProvider"/> decides (the scale depends on the embedding model).</summary>
+    public double? MinScore { get; init; }
+
+    /// <summary>Default cutoff per <c>Ai:Provider</c> (case-insensitive). A provider that is not listed gets 0 (no cutoff beyond "positive").</summary>
+    public Dictionary<string, double> MinScoreByProvider { get; init; } = [];
+
+    public double ResolveMinScore(string provider) =>
+        MinScore ?? MinScoreByProvider.FirstOrDefault(p => string.Equals(p.Key, provider, StringComparison.OrdinalIgnoreCase)).Value;
 }
 
 public sealed class SeedOptions

@@ -53,32 +53,53 @@ public class SeedAndEvaluationTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var report = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var datasetSize = JsonDocument.Parse(await File.ReadAllTextAsync(RepoPaths.Dataset)).RootElement.GetArrayLength();
-        Assert.Equal(datasetSize, report.GetProperty("total").GetInt32());
-        Assert.Equal(datasetSize, report.GetProperty("cases").GetArrayLength());
-        var hits = report.GetProperty("cases").EnumerateArray().Count(c => c.GetProperty("hit").GetBoolean());
+        var dataset = JsonDocument.Parse(await File.ReadAllTextAsync(RepoPaths.Dataset)).RootElement.EnumerateArray().ToList();
+        var negatives = dataset.Count(c => c.TryGetProperty("expectRefusal", out var e) && e.GetBoolean());
+        var positives = dataset.Count - negatives;
+        Assert.Equal(dataset.Count, report.GetProperty("total").GetInt32());
+        Assert.Equal((positives, negatives), (report.GetProperty("positiveTotal").GetInt32(), report.GetProperty("negativeTotal").GetInt32()));
+        Assert.Equal(dataset.Count, report.GetProperty("cases").GetArrayLength());
+
+        var cases = report.GetProperty("cases").EnumerateArray().ToList();
+        var hits = cases.Count(c => c.GetProperty("hit").GetBoolean());
+        var hitsAt1 = cases.Count(c => c.GetProperty("rank").ValueKind == JsonValueKind.Number && c.GetProperty("rank").GetInt32() == 1);
+        var refusals = cases.Count(c => c.GetProperty("expectRefusal").GetBoolean() && c.GetProperty("refused").GetBoolean());
         Assert.Equal(hits, report.GetProperty("hitAtK").GetInt32());
-        Assert.Equal((double)hits / datasetSize, report.GetProperty("hitRate").GetDouble(), 10);
+        Assert.Equal((double)hits / positives, report.GetProperty("hitRate").GetDouble(), 10);
+        Assert.Equal(hitsAt1, report.GetProperty("hitAt1").GetInt32());
+        Assert.Equal((double)hitsAt1 / positives, report.GetProperty("hitRateAt1").GetDouble(), 10);
+        var mrr = cases.Where(c => c.GetProperty("rank").ValueKind == JsonValueKind.Number).Sum(c => 1.0 / c.GetProperty("rank").GetInt32()) / positives;
+        Assert.Equal(mrr, report.GetProperty("mrr").GetDouble(), 10);
+        Assert.Equal(refusals, report.GetProperty("correctRefusals").GetInt32());
+        Assert.Equal((double)refusals / negatives, report.GetProperty("refusalRate").GetDouble(), 10);
         Assert.InRange(report.GetProperty("citedRate").GetDouble(), 0, 1);
-        var first = report.GetProperty("cases")[0];
-        foreach (var name in new[] { "question", "expectedDocument", "retrievedDocuments", "hit", "answer" })
+
+        var positive = cases[0];
+        foreach (var name in new[] { "question", "expectedDocument", "expectRefusal", "retrievedDocuments", "hit", "rank", "refused", "cited", "answer" })
         {
-            Assert.True(first.TryGetProperty(name, out _), $"case is missing '{name}'");
+            Assert.True(positive.TryGetProperty(name, out _), $"case is missing '{name}'");
         }
 
-        // regression guard for the local lexical retriever (the measured value is recorded in docs/EVALUATION.md)
-        Assert.True(report.GetProperty("hitRate").GetDouble() >= 0.75, "hit@K regressed below 0.75");
+        var negative = cases.First(c => c.GetProperty("expectRefusal").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, negative.GetProperty("expectedDocument").ValueKind);
+
+        // regression guards for the local lexical retriever and the MinScore default (measured values: docs/EVALUATION.md)
+        Assert.True(report.GetProperty("hitRate").GetDouble() >= 0.8, "hit@K regressed below 0.8");
+        Assert.True(report.GetProperty("refusalRate").GetDouble() >= 0.8, "refusal rate regressed below 0.8");
     }
 
     [Fact]
-    public async Task Evaluation_without_indexed_documents_counts_every_case_as_a_miss()
+    public async Task Evaluation_without_indexed_documents_misses_every_positive_and_refuses_every_negative()
     {
         using var api = new TestApi();
 
         var report = await (await api.CreateClient().PostAsync("/api/evaluations/run", null)).Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(0, report.GetProperty("hitAtK").GetInt32());
+        Assert.Equal(0.0, report.GetProperty("mrr").GetDouble());
         Assert.Equal(0.0, report.GetProperty("citedRate").GetDouble());
+        Assert.Equal(report.GetProperty("negativeTotal").GetInt32(), report.GetProperty("correctRefusals").GetInt32());
+        Assert.Equal(1.0, report.GetProperty("refusalRate").GetDouble());
     }
 
     [Fact]
@@ -90,7 +111,11 @@ public class SeedAndEvaluationTests
         var cases = JsonDocument.Parse(File.ReadAllText(RepoPaths.Dataset)).RootElement.EnumerateArray().ToList();
 
         Assert.True(titles.Count >= 6);
-        Assert.True(cases.Count >= 12);
-        Assert.All(cases, c => Assert.Contains(c.GetProperty("expectedDocument").GetString(), titles));
+        var positives = cases.Where(c => !c.TryGetProperty("expectRefusal", out _)).ToList();
+        var negatives = cases.Except(positives).ToList();
+        Assert.True(positives.Count >= 12);
+        Assert.True(negatives.Count >= 6);
+        Assert.All(positives, c => Assert.Contains(c.GetProperty("expectedDocument").GetString(), titles));
+        Assert.All(negatives, c => Assert.False(c.TryGetProperty("expectedDocument", out _)));
     }
 }

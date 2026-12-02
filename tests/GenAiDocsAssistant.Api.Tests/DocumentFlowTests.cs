@@ -35,6 +35,7 @@ public sealed class DocumentFlowTests : IDisposable
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var createdJson = await created.Content.ReadFromJsonAsync<JsonElement>();
         var id = createdJson.GetProperty("id").GetGuid();
+        Assert.Equal($"/api/documents/{id}", created.Headers.Location?.OriginalString);
         Assert.Equal("SRE notes", createdJson.GetProperty("title").GetString());
         Assert.True(createdJson.GetProperty("chunkCount").GetInt32() >= 1);
 
@@ -65,6 +66,22 @@ public sealed class DocumentFlowTests : IDisposable
         var after = await (await client.PostAsJsonAsync("/api/ask", new { question = "What happens when the error budget is exhausted?" })).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Empty(after.GetProperty("citations").EnumerateArray());
         Assert.Contains("could not find", after.GetProperty("answer").GetString());
+    }
+
+    [Theory]
+    [InlineData("SRE notes")]
+    [InlineData("  sre NOTES ")]
+    public async Task Ingesting_a_duplicate_title_returns_409_problem_details_and_keeps_a_single_document(string title)
+    {
+        var client = _api.CreateClient();
+        await _api.IngestAsync(client, "SRE notes", Content);
+
+        var response = await client.PostAsJsonAsync("/api/documents", new { title, content = "Different text about something else." });
+
+        var problem = await ProblemAssert.IsProblemAsync(response, HttpStatusCode.Conflict);
+        Assert.Equal("A document with this title already exists.", problem.GetProperty("detail").GetString());
+        Assert.False(response.Headers.Contains("Location"));
+        Assert.Single((await client.GetFromJsonAsync<JsonElement>("/api/documents")).EnumerateArray());
     }
 
     [Fact]
