@@ -1,0 +1,149 @@
+<h1>Ask</h1>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="ask-title">
+    <h2 id="ask-title">Ask a question</h2>
+    <form (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="question">Question</label>
+        <textarea
+          id="question"
+          name="question"
+          rows="3"
+          [maxlength]="limits.questionMax"
+          [ngModel]="question()"
+          (ngModelChange)="question.set($event)"
+          [attr.aria-invalid]="submitted() && questionError() ? 'true' : null"
+          aria-describedby="question-hint question-error"
+        ></textarea>
+        <p id="question-hint" class="hint">
+          {{ question().length }} / {{ limits.questionMax }} characters
+        </p>
+        <p id="question-error" class="field-error">
+          @if (submitted() && questionError(); as e) {
+            <span aria-hidden="true">&#9888;</span> {{ e }}
+          }
+        </p>
+      </div>
+      <div class="field narrow">
+        <label for="top-k">Passages to retrieve (topK)</label>
+        <input
+          id="top-k"
+          name="topK"
+          type="number"
+          inputmode="numeric"
+          step="1"
+          [min]="limits.topKMin"
+          [max]="limits.topKMax"
+          [ngModel]="topK()"
+          (ngModelChange)="topK.set($event)"
+          [attr.aria-invalid]="submitted() && topKError() ? 'true' : null"
+          aria-describedby="top-k-hint top-k-error"
+        />
+        <p id="top-k-hint" class="hint">{{ limits.topKMin }} to {{ limits.topKMax }}</p>
+        <p id="top-k-error" class="field-error">
+          @if (submitted() && topKError(); as e) {
+            <span aria-hidden="true">&#9888;</span> {{ e }}
+          }
+        </p>
+      </div>
+      <button type="submit" class="btn primary" [disabled]="loading()">
+        {{ loading() ? 'Asking...' : 'Ask' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="history-title">
+    <h2 id="history-title">Session history</h2>
+    @if (history.entries().length === 0) {
+      <app-empty-state title="No questions yet"
+        >Your questions from this session will be listed here.</app-empty-state
+      >
+    } @else {
+      <ul class="history">
+        @for (entry of history.entries(); track entry.id) {
+          <li>
+            <button
+              type="button"
+              class="btn link"
+              [attr.aria-current]="history.selected()?.id === entry.id ? 'true' : null"
+              (click)="select(entry.id)"
+            >
+              {{ entry.question }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
+
+<p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
+
+<section class="card" aria-labelledby="answer-title">
+  <h2 id="answer-title">Answer</h2>
+  @if (loading()) {
+    <app-loading label="Searching the documents..." />
+  }
+  @if (error(); as message) {
+    <app-alert [message]="message" />
+  }
+  @if (history.selected(); as current) {
+    <p class="question-echo">
+      <strong>Question:</strong> {{ current.question }}
+      <span class="badge">topK {{ current.topK }}</span>
+    </p>
+    <p class="answer">
+      @for (segment of segments(); track $index) {
+        @if ('marker' in segment) {
+          <button
+            type="button"
+            class="marker"
+            [attr.aria-label]="'Go to citation ' + segment.marker"
+            (click)="goTo(segment.marker)"
+          >
+            [{{ segment.marker }}]
+          </button>
+        } @else {
+          {{ segment.text }}
+        }
+      }
+    </p>
+    <p>
+      <span class="badge">Provider: {{ current.response.provider }}</span>
+    </p>
+
+    <h3>Citations</h3>
+    @if (current.response.citations.length === 0) {
+      <p class="hint">No passage was relevant enough to cite.</p>
+    } @else {
+      <ol class="citations">
+        @for (c of current.response.citations; track $index) {
+          <li>
+            <button
+              type="button"
+              class="citation-head"
+              [id]="'citation-' + ($index + 1)"
+              [attr.aria-expanded]="open().has($index + 1)"
+              [attr.aria-controls]="'snippet-' + ($index + 1)"
+              (click)="toggle($index + 1)"
+            >
+              <span class="marker-static">[{{ $index + 1 }}]</span>
+              <span class="citation-title">{{ c.title }}</span>
+              <span class="hint"
+                >chunk {{ c.chunkIndex }} &middot; score {{ c.score | number: '1.3-3' }}</span
+              >
+            </button>
+            <blockquote [id]="'snippet-' + ($index + 1)" [hidden]="!open().has($index + 1)">
+              {{ c.snippet }}
+            </blockquote>
+          </li>
+        }
+      </ol>
+    }
+  } @else if (!loading() && !error()) {
+    <app-empty-state title="No answer yet"
+      >Ask a question above to see an answer with its sources.</app-empty-state
+    >
+  }
+</section>
