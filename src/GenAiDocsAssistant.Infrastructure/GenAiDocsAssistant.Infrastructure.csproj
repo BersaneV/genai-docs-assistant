@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\GenAiDocsAssistant.Application\GenAiDocsAssistant.Application.csproj" />
+    <ProjectReference Include="..\GenAiDocsAssistant.Domain\GenAiDocsAssistant.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.BedrockRuntime" Version="3.7.514.21" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.34" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GenAiDocsAssistant.Infrastructure.Tests" />
+  </ItemGroup>
+</Project>

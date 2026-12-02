@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain: no project, package or framework references (enforced by the architecture tests). -->
+</Project>

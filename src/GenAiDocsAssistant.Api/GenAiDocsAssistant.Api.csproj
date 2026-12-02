@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\GenAiDocsAssistant.Application\GenAiDocsAssistant.Application.csproj" />
+    <ProjectReference Include="..\GenAiDocsAssistant.Domain\GenAiDocsAssistant.Domain.csproj" />
+    <ProjectReference Include="..\GenAiDocsAssistant.Infrastructure\GenAiDocsAssistant.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Sample documents and evaluation dataset ship next to the binaries so relative paths work from any directory. -->
+    <Content Include="..\..\data\**\*" Link="data\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GenAiDocsAssistant.Api.Tests" />
+  </ItemGroup>
+</Project>
