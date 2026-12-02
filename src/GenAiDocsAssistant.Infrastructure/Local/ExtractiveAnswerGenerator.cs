@@ -25,6 +25,11 @@ public sealed partial class ExtractiveAnswerGenerator : IAnswerGenerator
             var position = 0;
             foreach (var raw in SentenceBreak().Split(passage.Text))
             {
+                if (raw.TrimStart().StartsWith('#'))
+                {
+                    continue; // Markdown headings are not answers
+                }
+
                 var sentence = Markup().Replace(raw, string.Empty).Trim();
                 if (sentence.Length == 0 || !seen.Add(sentence))
                 {
