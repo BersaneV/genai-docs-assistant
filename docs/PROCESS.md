@@ -34,7 +34,7 @@ was observed in this repository.
 | Extractive answers can start mid-sentence or be off-topic while still counting as cited | **Open**: `citedRate` checks the marker only; answer quality is not scored automatically. For Ollama a manual review of 26 answers found 1 wrong and 1 embellished answer, both with a valid `[1]` (EVALUATION.md) |
 | Bedrock adapter never run against AWS | **Resolved by replacement**: removed for cost; open-source adapter (Ollama) executed for real, with measured numbers and a manual review of the answers |
 | Decision (2026-12-02): nothing paid in this project | Done: the paid-cloud provider code, tests, package and docs were deleted and replaced by a local open-source one behind the same ports; the Ollama adapter was run against the real server (timeouts and 429 only with a fake handler) |
-| CI never ran on GitHub | **Open**: the workflow and the Docker smoke test were run locally only |
+| CI on GitHub | **Verified after publication** — [GitHub Actions](https://github.com/BersaneV/genai-docs-assistant/actions/runs/49374927166) passed the backend, Angular and Docker smoke jobs. |
 | Local and Ollama cutoffs not validated outside the sample dataset | **Open**: listed in the roadmap |
 
 ## What this process does not prove
