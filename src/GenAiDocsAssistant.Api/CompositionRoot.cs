@@ -55,7 +55,8 @@ public static class CompositionRoot
 
         // Application
         services.AddSingleton(new TextChunker(new ChunkingOptions(rag.ChunkSize, rag.ChunkOverlap)));
-        services.AddSingleton(new AskOptions(rag.ResolveMinScore(provider)));
+        if (!Enum.IsDefined(rag.Mode)) throw new InvalidOperationException("Unknown Rag:Mode");
+        services.AddSingleton(new AskOptions(rag.ResolveMinScore(provider), rag.Mode));
         services.AddSingleton<IngestDocumentUseCase>();
         services.AddSingleton<DeleteDocumentUseCase>();
         services.AddSingleton<ListDocumentsUseCase>();

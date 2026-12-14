@@ -1,3 +1,4 @@
+import { Comparison } from './comparison';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ApiClient } from '../../core/api/api-client';
@@ -15,7 +16,7 @@ interface Sort {
 
 @Component({
   selector: 'app-evaluation-page',
-  imports: [DecimalPipe, PercentPipe, Alert, EmptyState, Loading],
+  imports: [Comparison, DecimalPipe, PercentPipe, Alert, EmptyState, Loading],
   templateUrl: './evaluation-page.html',
 })
 export class EvaluationPage {

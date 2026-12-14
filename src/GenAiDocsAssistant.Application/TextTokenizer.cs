@@ -1,9 +1,9 @@
 using System.Text.RegularExpressions;
 
-namespace GenAiDocsAssistant.Infrastructure.Local;
+namespace GenAiDocsAssistant.Application;
 
 /// <summary>Lowercasing, stop-word removal and a tiny suffix stemmer; shared by the hashing embedder and the extractive answerer.</summary>
-internal static partial class TextTokenizer
+public static partial class TextTokenizer
 {
     private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
     {

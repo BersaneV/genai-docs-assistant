@@ -54,4 +54,15 @@ public class MinScoreTests
 
         Assert.Equal(expected, options.ResolveMinScore(provider));
     }
+
+    [Theory]
+    [InlineData("Hybrid")]
+    [InlineData("HybridReranked")]
+    public async Task Hybrid_modes_apply_the_configured_threshold(string mode)
+    {
+        using var api = new TestApi(new() { ["Seed:Enabled"] = "true", ["Rag:Mode"] = mode, ["Rag:MinScore"] = "0.16" });
+        var answer = await AskAsync(api, InScope);
+        Assert.Contains(answer.GetProperty("citations").EnumerateArray(),
+            c => c.GetProperty("title").GetString() == "Incident Response Playbook");
+    }
 }

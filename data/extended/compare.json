@@ -1,0 +1,243 @@
+[
+  {
+    "model": "local",
+    "mode": "Vector",
+    "threshold": 0.19,
+    "development": {
+      "Hit4": 17,
+      "Hit1": 17,
+      "Mrr": 0.7083,
+      "Refused": 12,
+      "Balanced": 0.8541666666666667
+    },
+    "evaluation": {
+      "Hit4": 40,
+      "Hit1": 39,
+      "Mrr": 0.7315,
+      "Refused": 10,
+      "Balanced": 0.8703703703703703
+    },
+    "p50Ms": 1.05,
+    "p95Ms": 2.39,
+    "errors": [
+      38,
+      39,
+      42,
+      44,
+      52,
+      53,
+      56,
+      57,
+      61,
+      62,
+      71,
+      76,
+      81,
+      86
+    ]
+  },
+  {
+    "model": "local",
+    "mode": "Hybrid",
+    "threshold": 0.16,
+    "development": {
+      "Hit4": 20,
+      "Hit1": 19,
+      "Mrr": 0.8125,
+      "Refused": 11,
+      "Balanced": 0.875
+    },
+    "evaluation": {
+      "Hit4": 53,
+      "Hit1": 51,
+      "Mrr": 0.963,
+      "Refused": 9,
+      "Balanced": 0.9407407407407408
+    },
+    "p50Ms": 2.36,
+    "p95Ms": 4.31,
+    "errors": [
+      86,
+      96
+    ]
+  },
+  {
+    "model": "local",
+    "mode": "HybridReranked",
+    "threshold": 0.16,
+    "development": {
+      "Hit4": 20,
+      "Hit1": 19,
+      "Mrr": 0.8125,
+      "Refused": 11,
+      "Balanced": 0.875
+    },
+    "evaluation": {
+      "Hit4": 53,
+      "Hit1": 51,
+      "Mrr": 0.963,
+      "Refused": 9,
+      "Balanced": 0.9407407407407408
+    },
+    "p50Ms": 2.4,
+    "p95Ms": 4.84,
+    "errors": [
+      86,
+      96
+    ]
+  },
+  {
+    "model": "qwen3-embedding:0.6b",
+    "mode": "Vector",
+    "threshold": 0.38,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 24,
+      "Mrr": 1,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 51,
+      "Hit1": 51,
+      "Mrr": 0.9444,
+      "Refused": 10,
+      "Balanced": 0.9722222222222222
+    },
+    "p50Ms": 15.37,
+    "p95Ms": 19.92,
+    "errors": [
+      42,
+      86,
+      90
+    ]
+  },
+  {
+    "model": "qwen3-embedding:0.6b",
+    "mode": "Hybrid",
+    "threshold": 0.36,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 24,
+      "Mrr": 1,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 53,
+      "Hit1": 53,
+      "Mrr": 0.9815,
+      "Refused": 10,
+      "Balanced": 0.9907407407407407
+    },
+    "p50Ms": 16.25,
+    "p95Ms": 20.88,
+    "errors": [
+      86
+    ]
+  },
+  {
+    "model": "qwen3-embedding:0.6b",
+    "mode": "HybridReranked",
+    "threshold": 0.36,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 24,
+      "Mrr": 1,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 53,
+      "Hit1": 53,
+      "Mrr": 0.9815,
+      "Refused": 10,
+      "Balanced": 0.9907407407407407
+    },
+    "p50Ms": 15.97,
+    "p95Ms": 20.34,
+    "errors": [
+      86
+    ]
+  },
+  {
+    "model": "mxbai-embed-large:latest",
+    "mode": "Vector",
+    "threshold": 0.57,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 23,
+      "Mrr": 0.9792,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 49,
+      "Hit1": 45,
+      "Mrr": 0.8704,
+      "Refused": 10,
+      "Balanced": 0.9537037037037037
+    },
+    "p50Ms": 20.39,
+    "p95Ms": 36.26,
+    "errors": [
+      42,
+      52,
+      76,
+      86,
+      90
+    ]
+  },
+  {
+    "model": "mxbai-embed-large:latest",
+    "mode": "Hybrid",
+    "threshold": 0.48,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 23,
+      "Mrr": 0.9792,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 51,
+      "Hit1": 51,
+      "Mrr": 0.9444,
+      "Refused": 10,
+      "Balanced": 0.9722222222222222
+    },
+    "p50Ms": 21.18,
+    "p95Ms": 38.5,
+    "errors": [
+      52,
+      86,
+      90
+    ]
+  },
+  {
+    "model": "mxbai-embed-large:latest",
+    "mode": "HybridReranked",
+    "threshold": 0.48,
+    "development": {
+      "Hit4": 24,
+      "Hit1": 23,
+      "Mrr": 0.9792,
+      "Refused": 12,
+      "Balanced": 1
+    },
+    "evaluation": {
+      "Hit4": 51,
+      "Hit1": 51,
+      "Mrr": 0.9444,
+      "Refused": 10,
+      "Balanced": 0.9722222222222222
+    },
+    "p50Ms": 21.15,
+    "p95Ms": 37.97,
+    "errors": [
+      52,
+      86,
+      90
+    ]
+  }
+]

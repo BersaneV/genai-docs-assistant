@@ -37,6 +37,12 @@ Limitações conhecidas: não há autenticação (não exponha publicamente), a 
 
 > The CI badge only works after this repository is pushed to GitHub; the workflow has not been run there yet.
 
+## Hybrid retrieval and source diversity
+
+Open **Evaluation → Compare recorded retrieval experiments** to inspect nine recorded configurations. The live application still uses vector retrieval by default. Set `RAG_MODE=Hybrid RAG_MIN_SCORE=0.16` for a Compose run with the local provider or use `HybridReranked` to prioritize distinct sources. In .NET the keys are `Rag__Mode` and `Rag__MinScore`. Use a fresh index for each embedding model.
+
+[Model comparison, citation audit and reproduction guide](data/extended/RETRIEVAL.md) · [Machine-readable results](data/extended/compare.json)
+
 ## Extended offline benchmark
 
 [100 questions, ten documents and three chunk sizes](data/extended/README.md). Smaller chunks retrieved more expected sources but refused fewer unrelated questions. The original 36-case experiment remains unchanged.

@@ -1,0 +1,248 @@
+[
+  {
+    "case": 79,
+    "question": "When are print proofs due?",
+    "answer": "Print proofs are due before noon on Tuesday [1].",
+    "sources": [
+      "Print Studio Handbook",
+      "Library Lending Rules"
+    ],
+    "seconds": 11.587,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 80,
+    "question": "How should fonts be packaged in the proof?",
+    "answer": "Fonts should be embedded in the PDF proof [1].",
+    "sources": [
+      "Print Studio Handbook"
+    ],
+    "seconds": 6.524,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 81,
+    "question": "What bleed width is required on the cover?",
+    "answer": "The bleed width required on the cover is three millimetres on all sides [1].",
+    "sources": [
+      "Print Studio Handbook"
+    ],
+    "seconds": 1.064,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 82,
+    "question": "What is the colour reference for the studio?",
+    "answer": "The colour reference for the studio is a signed paper proof. [1]",
+    "sources": [
+      "Print Studio Handbook"
+    ],
+    "seconds": 0.638,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 83,
+    "question": "How long must the signed proof be kept?",
+    "answer": "The signed copy for ninety days [1].",
+    "sources": [
+      "Print Studio Handbook",
+      "Library Lending Rules"
+    ],
+    "seconds": 0.609,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 84,
+    "question": "Who can approve the final print run?",
+    "answer": "The production coordinator approves the final print run. [1]",
+    "sources": [
+      "Print Studio Handbook",
+      "Code Review Best Practices"
+    ],
+    "seconds": 0.535,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 85,
+    "question": "How many books can a reader borrow?",
+    "answer": "A reader can borrow four books [1].",
+    "sources": [
+      "Library Lending Rules"
+    ],
+    "seconds": 0.537,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 86,
+    "question": "How long is the loan period?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.082,
+    "expected_marker_only": false,
+    "contains_target": false,
+    "refused": true
+  },
+  {
+    "case": 87,
+    "question": "When is a book renewal denied?",
+    "answer": "A book renewal is denied if another reader has reserved the title [1].",
+    "sources": [
+      "Library Lending Rules"
+    ],
+    "seconds": 0.6,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 88,
+    "question": "Where must reference works remain?",
+    "answer": "Reference works must stay in the reading room [1].",
+    "sources": [
+      "Library Lending Rules",
+      "Print Studio Handbook"
+    ],
+    "seconds": 0.657,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 89,
+    "question": "Where can books be returned after hours?",
+    "answer": "Books can be returned through the blue slot after closing [1].",
+    "sources": [
+      "Library Lending Rules"
+    ],
+    "seconds": 0.575,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 90,
+    "question": "How early is the due date reminder sent?",
+    "answer": "The library sends a reminder two days before the due date [1].",
+    "sources": [
+      "Library Lending Rules"
+    ],
+    "seconds": 1.118,
+    "expected_marker_only": true,
+    "contains_target": true,
+    "refused": false
+  },
+  {
+    "case": 91,
+    "question": "Who composed the Moonlight Sonata?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.049,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 92,
+    "question": "Where is the nearest train station?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.066,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 93,
+    "question": "How do I calculate the area of a triangle?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.044,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 94,
+    "question": "What is the best temperature for brewing tea?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.027,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 95,
+    "question": "Which telescope can see Saturn?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.02,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 96,
+    "question": "When was the printing press invented?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.032,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 97,
+    "question": "What is the largest freshwater lake?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.064,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 98,
+    "question": "How do I tune a guitar?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.044,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 99,
+    "question": "What should I pack for a hiking trip?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.051,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  },
+  {
+    "case": 100,
+    "question": "Which flowers attract butterflies?",
+    "answer": "I could not find relevant information about this question in the indexed documents.",
+    "sources": [],
+    "seconds": 0.179,
+    "expected_marker_only": null,
+    "contains_target": null,
+    "refused": true
+  }
+]

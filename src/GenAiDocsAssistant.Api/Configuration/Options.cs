@@ -2,6 +2,7 @@ namespace GenAiDocsAssistant.Api.Configuration;
 
 public sealed class RagOptions
 {
+    public GenAiDocsAssistant.Application.UseCases.RetrievalMode Mode { get; init; }
     public int ChunkSize { get; init; } = 800;
 
     public int ChunkOverlap { get; init; } = 120;

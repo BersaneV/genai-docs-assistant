@@ -8,6 +8,8 @@ services:
       dockerfile: src/GenAiDocsAssistant.Api/Dockerfile
     environment:
       Ai__Provider: ${AI_PROVIDER:-Local}
+      Rag__Mode: ${RAG_MODE:-Vector}
+      Rag__MinScore: ${RAG_MIN_SCORE:-}
       Seed__Enabled: ${SEED_ENABLED:-true}
       # Only used when AI_PROVIDER=Ollama: start the optional "ollama" service with
       #   docker compose --profile ollama up --build   (and pull the models once, see README)

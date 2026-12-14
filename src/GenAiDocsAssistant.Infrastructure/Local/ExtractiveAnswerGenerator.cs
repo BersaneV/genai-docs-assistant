@@ -1,3 +1,4 @@
+using GenAiDocsAssistant.Application;
 using System.Text.RegularExpressions;
 using GenAiDocsAssistant.Application.Models;
 using GenAiDocsAssistant.Application.Ports;

@@ -30,6 +30,11 @@ jobs:
       - run: dotnet restore
       - run: dotnet build --no-restore -warnaserror
       - run: dotnet test --no-build
+      - name: Check local retrieval replay against measured rankings
+        run: |
+          dotnet build tools/Compare -c Release
+          dotnet run --no-build -c Release --project tools/Compare -- local > "$RUNNER_TEMP/replay.json"
+          python3 scripts/check-comparison.py "$RUNNER_TEMP/replay.json"
 
   web:
     name: Web (Angular, Node ${{ matrix.node }})
@@ -50,6 +55,13 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run format:check
+      - name: Check that the comparison snapshot is current
+        run: |
+          cd ..
+          python3 scripts/export-comparison.py
+          cd web
+          npx prettier --write src/app/features/evaluation/recorded.ts
+          git diff --exit-code -- src/app/features/evaluation/recorded.ts
       - run: npx ng test --watch=false
       # Production build once: the output does not depend on the Node version.
       - if: matrix.node == 24

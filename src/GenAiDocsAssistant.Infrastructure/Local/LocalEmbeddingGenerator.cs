@@ -1,3 +1,4 @@
+using GenAiDocsAssistant.Application;
 using System.Text;
 using GenAiDocsAssistant.Application.Ports;
 using GenAiDocsAssistant.Domain;
