@@ -3,10 +3,9 @@
 [![CI](https://github.com/BersaneV/genai-docs-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/BersaneV/genai-docs-assistant/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**What it shows:** a generative-AI feature engineered end to end in C# / .NET 8 and Angular: layered architecture enforced by a test,
-a swappable provider, an evaluation that reports its own failures, 213 backend and 37 frontend tests, and a Docker stack with a smoke test.
-It was run for real against a small open-source LLM served locally by Ollama (`qwen2.5:1.5b` with `nomic-embed-text`), with measured numbers and a
-manual review of the answers, which found weaknesses. What it does not show: a large model, a large corpus, or an automated check of answer faithfulness.
+**[Latest experiment](data/extended/RETRIEVAL.md)** · 10 documents, 100 questions, three embedding providers and three ranking strategies. After calibration on 36 questions, Qwen3 hybrid ranked the expected document first on 53 of 54 answerable cases and abstained on all ten unrelated cases. The additional diversity step tied the hybrid scores. In a separate [citation check](data/extended/citations.json), Granite returned the expected fact and source for 11 of 12 answerable cases. The missing loan-period passage caused a false refusal.
+
+[260 automated tests](https://github.com/BersaneV/genai-docs-assistant/actions/runs/49344072230) cover the backend (222) and frontend (38). The Docker smoke test exercises the full stack.
 
 A question-answering assistant over your own documents, built with retrieval-augmented generation (RAG): documents are split into
 chunks, embedded and stored; a question retrieves the most similar chunks and an answer is produced with `[n]` citations that point
@@ -25,7 +24,9 @@ O backend é em C# / .NET 8 com arquitetura em camadas (Domínio, Aplicação, I
 Roda totalmente offline com um provedor local determinístico; existe também um adaptador para o Ollama (modelos open source rodando
 localmente, sem custo e sem conta), que foi executado de verdade: embeddings `nomic-embed-text` e respostas `qwen2.5:1.5b`.
 Para subir tudo: `docker compose up --build` e abrir http://localhost:8080.
-A avaliação (8 documentos, 36 perguntas: 24 com resposta e 12 fora do assunto) deu, com o provedor local, hit@4 de 83,3%, hit@1 de 75%,
+Na [avaliação ampliada](data/extended/RETRIEVAL.md), comparei nove configurações com dez documentos. Das 100 perguntas, 36 serviram para calibrar o corte e 64 para avaliação. Com Qwen3 e busca híbrida, o documento esperado ficou em primeiro em 53 de 54 perguntas respondíveis, com dez recusas corretas em dez perguntas fora do escopo.
+
+A avaliação original (8 documentos, 36 perguntas: 24 com resposta e 12 fora do assunto) deu, com o provedor local, hit@4 de 83,3%, hit@1 de 75%,
 MRR de 0,79 e 83,3% de recusas corretas (o embedder é lexical, então paráfrases são o ponto fraco); com o Ollama deu hit@4 e hit@1 de 100%,
 MRR 1,0, citações em 24 de 24 respostas e 12 de 12 recusas, cerca de 2,3 s por pergunta em CPU. Esses números do Ollama vêm de um conjunto
 pequeno que também serviu para escolher o corte de relevância e o prompt. Uma revisão manual de 26 respostas (feita por uma IA, não por
@@ -137,8 +138,8 @@ Configuration keys are listed in [docs/API.md](docs/API.md#configuration-referen
 
 ```bash
 dotnet build -warnaserror                 # 0 warnings, 0 errors is the bar
-dotnet test                               # backend: 213 tests
-cd web && npx ng test --watch=false       # frontend: 37 tests
+dotnet test                               # backend: 222 tests
+cd web && npx ng test --watch=false       # frontend: 38 tests
 cd web && npx ng build                    # production build
 ```
 
@@ -219,7 +220,7 @@ against a real Ollama container.
 Development was assisted by AI agents working to a specification I wrote. I defined the scope, the layer rules and the acceptance
 criteria for each slice, and the work was only accepted when the verification gates passed:
 
-- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 213 backend and 37 frontend tests;
+- tests per layer (domain, use cases with port doubles, adapters, HTTP API), 222 backend and 38 frontend tests;
 - an architecture test that enforces the dependency rule, checked with a negative control (a forbidden package added to the Domain
   project made it fail, and reverting made it pass; recorded in [docs/EVALUATION.md](docs/EVALUATION.md));
 - `dotnet build -warnaserror` with no warnings;
