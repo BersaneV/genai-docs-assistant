@@ -37,6 +37,10 @@ Limitações conhecidas: não há autenticação (não exponha publicamente), a 
 
 > The CI badge only works after this repository is pushed to GitHub; the workflow has not been run there yet.
 
+## Extended offline benchmark
+
+[100 questions, ten documents and three chunk sizes](data/extended/README.md). Smaller chunks retrieved more expected sources but refused fewer unrelated questions. The original 36-case experiment remains unchanged.
+
 ## Why it exists
 
 I built it as a portfolio project to show, end to end and in a small codebase, how a generative-AI feature can be engineered rather

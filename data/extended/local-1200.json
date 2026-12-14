@@ -1,0 +1,1194 @@
+{
+  "total": 100,
+  "k": 4,
+  "positiveTotal": 78,
+  "negativeTotal": 22,
+  "hitAtK": 66,
+  "hitRate": 0.8461538461538461,
+  "hitAt1": 63,
+  "hitRateAt1": 0.8076923076923077,
+  "mrr": 0.8269230769230769,
+  "citedRate": 0.9230769230769231,
+  "correctRefusals": 18,
+  "refusalRate": 0.8181818181818182,
+  "cases": [
+    {
+      "question": "How small should a pull request be so reviewers can examine it carefully?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What does the nit prefix mean in a review comment?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the difference between continuous delivery and continuous deployment?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How does a canary release work?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics",
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 2,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is an error budget and what happens when it is exhausted?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How many minutes of downtime does a 99.9 percent SLO allow in 30 days?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics",
+        "Library Lending Rules"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which pricing model suits fault-tolerant batch jobs?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why should every cloud resource be tagged?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why does the column order matter in a composite index?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why can lower-casing a column in a filter prevent index usage?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How do I prevent SQL injection when building queries?",
+      "expectedDocument": "Secure Coding Checklist",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Secure Coding Checklist",
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How should passwords be stored?",
+      "expectedDocument": "Secure Coding Checklist",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Secure Coding Checklist",
+        "Cloud Cost Optimization",
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the role of the incident commander?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why should a postmortem avoid blaming individuals?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why are structured logs better than free text logs?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is high cardinality in metrics labels and why is it a problem?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What size should a code change be to get a thorough review?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices",
+        "Secure Coding Checklist"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Explain the distinction between delivering continuously and deploying continuously",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How should user passwords be hashed and saved?",
+      "expectedDocument": "Secure Coding Checklist",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics",
+        "Library Lending Rules"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What can I do to stop attackers injecting SQL into my queries?",
+      "expectedDocument": "Secure Coding Checklist",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Who leads the response during an outage?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What does it mean when a service burns through its allowed unreliability?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which cloud purchasing option is cheapest for interruptible workloads?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Why do JSON log lines make debugging easier?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices",
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 2,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "best pizza recipe for a team incident",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the capital of France?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How do I train a neural network for image classification?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Who won the football world cup in 2018?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What is the recommended dosage of ibuprofen for adults?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How do I bake sourdough bread at home?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Which pizza topping goes best with a postmortem meeting?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How do I change a flat tire on my bicycle?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [
+        "Code Review Best Practices"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the plot of the movie Inception?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What is the weather forecast for tomorrow in London?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Where can I buy cheap flights to Tokyo?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What is the best way to cook a steak in a database?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which tags let teams allocate cloud spend?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "When should a budget alert fire?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How long should CPU use be observed before right-sizing?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Which workloads suit spot capacity?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How do storage lifecycle rules reduce bills?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why colocate chatty services?",
+      "expectedDocument": "Cloud Cost Optimization",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which checks should the reviewer perform first?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How should feedback about an empty list be phrased?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Secure Coding Checklist"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What should an author do before seeking review?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why split a large diff into several changes?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices",
+        "Continuous Integration and Delivery",
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What makes a review comment actionable?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices",
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What should tests show during a code review?",
+      "expectedDocument": "Code Review Best Practices",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Code Review Best Practices",
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How frequently should short-lived branches merge?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What does a blue-green rollout switch?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How do flaky tests undermine the pipeline?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What should happen to an intermittent test?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery",
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How can unfinished features reach trunk?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Cloud Cost Optimization"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What are the usual stages of a delivery pipeline?",
+      "expectedDocument": "Continuous Integration and Delivery",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which writes become slower with extra indexes?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why might lower-casing a name inhibit lookup?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How does selectivity affect index choice?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals",
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why does column order matter in a composite index?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the storage cost of extra database indexes?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals",
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which query operations benefit from indexed columns?",
+      "expectedDocument": "Database Indexing Fundamentals",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Database Indexing Fundamentals"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Who coordinates response rather than debugging?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which role investigates during an outage?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What defines severity one?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What belongs in a blameless postmortem?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which takes priority during an outage, mitigation or root cause?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How can rolling back a deployment reduce customer impact?",
+      "expectedDocument": "Incident Response Playbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Incident Response Playbook",
+        "Continuous Integration and Delivery"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What are the units of work inside a trace?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How are structured log records represented?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Which signal follows a request across services?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces",
+        "Site Reliability Basics",
+        "Secure Coding Checklist"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why alert on user symptoms?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What kind of measurement is a latency percentile?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How are metrics aggregated over time?",
+      "expectedDocument": "Observability: Logs, Metrics and Traces",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Observability: Logs, Metrics and Traces",
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What fraction of working time should toil stay below?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics",
+        "Observability: Logs, Metrics and Traces",
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What does a reliability error budget represent?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Why run load tests before a traffic spike?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery",
+        "Site Reliability Basics",
+        "Code Review Best Practices"
+      ],
+      "hit": true,
+      "rank": 2,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What should graceful degradation preserve?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How do autoscaling rules relate to capacity limits?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics",
+        "Cloud Cost Optimization"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How should a team choose repetitive tasks to automate?",
+      "expectedDocument": "Site Reliability Basics",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Site Reliability Basics"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "When are print proofs due?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How should fonts be packaged in the proof?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What bleed width is required on the cover?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the colour reference for the studio?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How long must the signed proof be kept?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Who can approve the final print run?",
+      "expectedDocument": "Print Studio Handbook",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How many books can a reader borrow?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Library Lending Rules"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How long is the loan period?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Continuous Integration and Delivery"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "When is a book renewal denied?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Library Lending Rules"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Where must reference works remain?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Library Lending Rules"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Where can books be returned after hours?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Library Lending Rules",
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "How early is the due date reminder sent?",
+      "expectedDocument": "Library Lending Rules",
+      "expectRefusal": false,
+      "retrievedDocuments": [
+        "Library Lending Rules",
+        "Incident Response Playbook"
+      ],
+      "hit": true,
+      "rank": 1,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "Who composed the Moonlight Sonata?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Where is the nearest train station?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How do I calculate the area of a triangle?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What is the best temperature for brewing tea?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Which telescope can see Saturn?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "When was the printing press invented?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [
+        "Print Studio Handbook"
+      ],
+      "hit": false,
+      "rank": null,
+      "refused": false,
+      "cited": true
+    },
+    {
+      "question": "What is the largest freshwater lake?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "How do I tune a guitar?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "What should I pack for a hiking trip?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    },
+    {
+      "question": "Which flowers attract butterflies?",
+      "expectedDocument": null,
+      "expectRefusal": true,
+      "retrievedDocuments": [],
+      "hit": false,
+      "rank": null,
+      "refused": true,
+      "cited": false
+    }
+  ]
+}
